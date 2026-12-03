@@ -848,6 +848,43 @@ class DashboardFeatureTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertFalse(User.objects.filter(username='weak_password_user').exists())
 
+    def test_super_admin_can_change_editor_username(self):
+        self.client.force_login(self.admin)
+        response = self.client.post(reverse(
+            'dashboard:author_edit',
+            args=[self.editor.profile.pk],
+        ), {
+            'username': 'renamed_editor',
+            'name': 'Feature Editor',
+            'email': 'editor@example.com',
+            'role': 'editor',
+        })
+
+        self.assertEqual(response.status_code, 302)
+        self.editor.refresh_from_db()
+        self.assertEqual(self.editor.username, 'renamed_editor')
+        self.assertTrue(self.client.login(
+            username='renamed_editor',
+            password='EditorStrongPassword123!',
+        ))
+
+    def test_super_admin_cannot_change_username_to_an_existing_username(self):
+        self.client.force_login(self.admin)
+        response = self.client.post(reverse(
+            'dashboard:author_edit',
+            args=[self.editor.profile.pk],
+        ), {
+            'username': self.author.username,
+            'name': 'Feature Editor',
+            'email': 'editor@example.com',
+            'role': 'editor',
+        })
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'already taken')
+        self.editor.refresh_from_db()
+        self.assertEqual(self.editor.username, 'feature_editor')
+
     @override_settings(EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend')
     def test_super_admin_can_send_password_reset_email(self):
         self.client.force_login(self.admin)

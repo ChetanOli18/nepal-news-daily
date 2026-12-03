@@ -855,6 +855,7 @@ def author_edit(request, author_id):
         return render(request, '404.html', status=404)
 
     if request.method == 'POST':
+        username = request.POST.get('username', author.user.username).strip()
         name = request.POST.get('name', '').strip()
         email = request.POST.get('email', '').strip()
         role = request.POST.get('role', author.role).strip()
@@ -864,17 +865,37 @@ def author_edit(request, author_id):
         new_password = request.POST.get('new_password', '')
         can_publish = ('can_publish' in request.POST) or (role in ('super_admin', 'editor'))
 
+        try:
+            User._meta.get_field('username').clean(username, author.user)
+        except ValidationError as exc:
+            messages.error(request, " ".join(exc.messages))
+            return render(request, 'dashboard/authors/form.html', {
+                'author': author,
+                'role_choices': AuthorProfile.ROLE_CHOICES,
+                'form_data': request.POST,
+            })
+
+        if User.objects.filter(username__iexact=username).exclude(pk=author.user.pk).exists():
+            messages.error(request, f"Username '{username}' is already taken.")
+            return render(request, 'dashboard/authors/form.html', {
+                'author': author,
+                'role_choices': AuthorProfile.ROLE_CHOICES,
+                'form_data': request.POST,
+            })
+
         if not name:
             messages.error(request, "Full Name is required.")
             return render(request, 'dashboard/authors/form.html', {
                 'author': author,
-                'role_choices': AuthorProfile.ROLE_CHOICES
+                'role_choices': AuthorProfile.ROLE_CHOICES,
+                'form_data': request.POST,
             })
         if role not in dict(AuthorProfile.ROLE_CHOICES):
             messages.error(request, "Choose a valid editorial role.")
             return render(request, 'dashboard/authors/form.html', {
                 'author': author,
-                'role_choices': AuthorProfile.ROLE_CHOICES
+                'role_choices': AuthorProfile.ROLE_CHOICES,
+                'form_data': request.POST,
             })
 
         # Self-demotion check
@@ -883,6 +904,7 @@ def author_edit(request, author_id):
             role = 'super_admin'
 
         user = author.user
+        user.username = username
         user.first_name = name
         user.email = email
 
@@ -900,7 +922,8 @@ def author_edit(request, author_id):
                 messages.error(request, " ".join(exc.messages))
                 return render(request, 'dashboard/authors/form.html', {
                     'author': author,
-                    'role_choices': AuthorProfile.ROLE_CHOICES
+                    'role_choices': AuthorProfile.ROLE_CHOICES,
+                    'form_data': request.POST,
                 })
             user.set_password(new_password)
             messages.info(request, "User password was updated successfully.")
