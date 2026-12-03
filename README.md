@@ -141,7 +141,11 @@ python manage.py runserver
 
 Open your browser and navigate to:
 * **Public Portal:** [http://127.0.0.1:8000/](http://127.0.0.1:8000/)
-* **Custom CMS Dashboard:** [http://127.0.0.1:8000/dashboard/](http://127.0.0.1:8000/dashboard/)
+* **Custom CMS Dashboard:** [http://127.0.0.1:8000/dashboard/](http://127.0.0.1:8000/dashboard
+
+* **Dashboard for SuperAdmin:** **username:** Admin / **Password:** adminpassword123
+* **Dashboard for Editor:** **username:** editor_sita / **password:** sita123
+* **Dashboard for Reporter:** **username:** reporter_hari / **password:** hari123
 
 ## 🗓️ Scheduled Article Publishing
 
