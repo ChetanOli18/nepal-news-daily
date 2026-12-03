@@ -1,0 +1,129 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}{% if gallery %}Edit Gallery: {{ gallery.title }}{% else %}Add Photo Gallery{% endif %} - CMS Dashboard{% endblock %}
+
+{% block dashboard_content %}
+<div class="max-w-4xl mx-auto space-y-6">
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-gray-200 shadow-sm space-y-6">
+        <div class="border-b border-gray-100 pb-4 flex items-center justify-between">
+            <div>
+                <h1 class="text-2xl font-black text-slate-900">
+                    {% if gallery %}Edit Photo Gallery{% else %}Add Photo Gallery{% endif %}
+                </h1>
+                <p class="text-xs text-gray-500 mt-1">Manage gallery details, cover image, and album photographs</p>
+            </div>
+            <a href="{% url 'dashboard:gallery_list' %}" class="text-xs text-slate-500 hover:text-slate-800 font-bold transition">
+                &larr; Back to Galleries
+            </a>
+        </div>
+
+        <form action="" method="POST" enctype="multipart/form-data" class="space-y-6">
+            {% csrf_token %}
+
+            <div>
+                <label class="block text-xs font-semibold text-gray-700 mb-1">Gallery Title *</label>
+                <input type="text" name="title" value="{{ gallery.title|default:'' }}" required placeholder="Enter gallery title..." class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-red-600 focus:bg-white transition">
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-gray-700 mb-1">Description / Overview *</label>
+                <textarea name="description" rows="4" required placeholder="Overview description of photo gallery story..." class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-red-600 focus:bg-white transition">{{ gallery.description|default:'' }}</textarea>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Category</label>
+                    <select name="category" class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3.5 py-2.5 text-xs focus:outline-none focus:border-red-600">
+                        <option value="">Select Category</option>
+                        {% for c in categories %}
+                        <option value="{{ c.id }}" {% if gallery and gallery.category_id == c.id %}selected{% endif %}>{{ c.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Status</label>
+                    <select name="status" class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3.5 py-2.5 text-xs focus:outline-none focus:border-red-600">
+                        <option value="published" {% if not gallery or gallery.status == 'published' %}selected{% endif %}>Published</option>
+                        <option value="draft" {% if gallery and gallery.status == 'draft' %}selected{% endif %}>Draft</option>
+                        <option value="archived" {% if gallery and gallery.status == 'archived' %}selected{% endif %}>Archived</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Cover Image Upload -->
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
+                <label class="block text-xs font-bold text-slate-800">
+                    Cover Feature Image {% if not gallery %}*{% endif %}
+                </label>
+                {% if gallery and gallery.cover_image %}
+                <div class="flex items-center space-x-4">
+                    <img src="{{ gallery.cover_image.url }}" alt="Current Cover" class="w-28 h-20 object-cover rounded-lg shadow-sm border border-gray-300">
+                    <div class="text-xs text-slate-500">
+                        <p class="font-medium text-slate-700">Current Cover Photo</p>
+                        <p class="text-[11px] text-gray-400">Choose a new file below if you wish to replace it.</p>
+                    </div>
+                </div>
+                {% endif %}
+                <input type="file" name="cover_image" {% if not gallery %}required{% endif %} accept="image/*" class="w-full text-xs text-gray-600 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-slate-800 file:text-white hover:file:bg-slate-700 cursor-pointer">
+            </div>
+
+            <!-- Multiple Gallery Photos Upload -->
+            <div class="p-4 bg-red-50/50 rounded-xl border border-red-100 space-y-2">
+                <div class="flex items-center justify-between">
+                    <label class="block text-xs font-bold text-slate-800">
+                        Upload Album Photos (Select Multiple)
+                    </label>
+                    <span class="text-[10px] text-red-600 font-semibold bg-red-100 px-2 py-0.5 rounded-full">
+                        Multi-Upload Supported
+                    </span>
+                </div>
+                <p class="text-[11px] text-gray-500">You can select and upload multiple images at once (Hold Ctrl or Shift to select multiple files).</p>
+                <input type="file" name="gallery_images" multiple accept="image/*" class="w-full text-xs text-gray-600 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-red-600 file:text-white hover:file:bg-red-700 cursor-pointer">
+            </div>
+
+            <div class="flex items-center justify-end space-x-3 pt-4 border-t border-gray-100">
+                <a href="{% url 'dashboard:gallery_list' %}" class="px-5 py-2.5 rounded-lg border border-gray-300 text-xs font-bold text-gray-700 hover:bg-gray-100 transition">
+                    Cancel
+                </a>
+                <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 px-6 rounded-lg text-xs transition shadow flex items-center">
+                    <i class="fas fa-save mr-1.5"></i> Save Photo Gallery
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Existing Photos in Gallery if Editing -->
+    {% if gallery and images %}
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-gray-200 shadow-sm space-y-4">
+        <div class="flex items-center justify-between border-b border-gray-100 pb-3">
+            <h2 class="text-base font-bold text-slate-900">
+                Photos in this Gallery ({{ images.count }})
+            </h2>
+            <span class="text-xs text-gray-400">Click remove to delete individual photographs</span>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+            {% for img in images %}
+            <div class="relative group rounded-xl overflow-hidden border border-gray-200 bg-slate-900 aspect-square flex flex-col justify-end">
+                <img src="{{ img.image.url }}" alt="{{ img.caption }}" class="absolute inset-0 w-full h-full object-cover">
+                <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center p-2">
+                    <form action="{% url 'dashboard:gallery_image_delete' img.id %}" method="POST" onsubmit="return confirm('Remove this photo from gallery?');">
+                        {% csrf_token %}
+                        <button type="submit" class="bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg shadow transition">
+                            <i class="fas fa-trash-alt mr-1"></i> Remove
+                        </button>
+                    </form>
+                </div>
+                {% if img.caption %}
+                <div class="relative z-10 p-1.5 bg-black/75 text-[10px] text-white truncate">
+                    {{ img.caption }}
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,421 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ article.seo_title|default:article.title }} - {{ site_settings.site_name }}{% endblock %}
+{% block meta_description %}{{ article.seo_description|default:article.short_description }}{% endblock %}
+
+{% block og_title %}{{ article.title }}{% endblock %}
+{% block og_description %}{{ article.short_description }}{% endblock %}
+{% block og_image %}
+{% if article.featured_image %}
+<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ article.featured_image.url }}">
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<!-- Breadcrumb -->
+<nav class="flex items-center space-x-2 text-xs text-gray-500 mb-6 bg-white p-3 rounded-lg border border-gray-100 shadow-sm" aria-label="Breadcrumb">
+    <a href="{% url 'core:home' %}" class="hover:text-red-600 font-medium">Home</a>
+    <span>&rsaquo;</span>
+    <a href="{% url 'category_detail' article.category.slug %}" class="hover:text-red-600 font-medium">{{ article.category.name }}</a>
+    <span>&rsaquo;</span>
+    <span class="text-gray-900 font-semibold truncate max-w-xs sm:max-w-md">{{ article.title }}</span>
+</nav>
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+    <!-- Main Article Body (Left 8 cols) -->
+    <main class="lg:col-span-8 bg-white p-6 sm:p-8 rounded-2xl border border-gray-100 shadow-sm">
+        <!-- Category & Headline -->
+        <div class="mb-4">
+            <a href="{% url 'category_detail' article.category.slug %}" class="inline-block bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded shadow-sm">
+                {{ article.category.name }}
+            </a>
+            <h1 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 leading-tight mt-3">
+                {{ article.title }}
+            </h1>
+            <p class="text-slate-600 text-sm sm:text-base leading-relaxed mt-3 font-medium border-l-4 border-red-600 pl-4 py-1 bg-gray-50 rounded-r">
+                {{ article.short_description }}
+            </p>
+        </div>
+
+        <!-- Meta Bar: Author, Date, View Count -->
+        <div class="flex flex-wrap items-center justify-between border-y border-gray-100 py-3 my-6 text-xs text-gray-500 gap-2">
+            <div class="flex items-center space-x-3">
+                {% if article.author.profile.profile_photo %}
+                <img src="{{ article.author.profile.profile_photo.url }}" alt="{{ article.author.username }}" class="w-9 h-9 rounded-full object-cover">
+                {% else %}
+                <div class="w-9 h-9 rounded-full bg-slate-800 text-white font-bold flex items-center justify-center text-xs">
+                    {{ article.author.username|slice:":1"|upper }}
+                </div>
+                {% if article.author %}
+                <a href="{% url 'author_detail' article.author.profile.slug|default:article.author.username %}" class="font-bold text-gray-900 hover:text-red-600">
+                    {{ article.author.profile.name|default:article.author.username }}
+                </a>
+                {% else %}
+                <span class="font-bold text-gray-900">Staff Reporter</span>
+                {% endif %}
+                {% endif %}
+            </div>
+
+            <div class="flex items-center space-x-4">
+                <span class="flex items-center">
+                    <svg class="w-4 h-4 mr-1 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                    {{ article.published_at|date:"F j, Y - g:i A" }}
+                </span>
+                <span>•</span>
+                <span class="flex items-center">
+                    <svg class="w-4 h-4 mr-1 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                    {{ article.views_count }} Views
+                </span>
+            </div>
+        </div>
+
+        <!-- Featured Image -->
+        {% if article.featured_image %}
+        <div class="mb-6 rounded-xl overflow-hidden shadow-md">
+            <img src="{{ article.featured_image.url }}" alt="{{ article.title }}" class="w-full h-auto max-h-[480px] object-cover">
+        </div>
+        {% endif %}
+
+        <!-- Social Share & Accessibility Toolbar -->
+        <div class="flex flex-wrap items-center justify-between gap-3 my-6 bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl border border-slate-100 dark:border-slate-700 text-xs font-semibold">
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="text-slate-600 dark:text-slate-400 font-bold mr-1">Share:</span>
+                <a href="https://www.facebook.com/sharer/sharer.php?u={{ request.build_absolute_uri }}" target="_blank" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg flex items-center transition active:scale-95">
+                    <i class="fab fa-facebook-f mr-1.5"></i> Facebook
+                </a>
+                <a href="https://twitter.com/intent/tweet?url={{ request.build_absolute_uri }}&text={{ article.title|urlencode }}" target="_blank" class="bg-slate-900 hover:bg-slate-800 text-white px-3 py-1.5 rounded-lg flex items-center transition active:scale-95">
+                    <i class="fab fa-x-twitter mr-1.5"></i> X
+                </a>
+                <a href="https://api.whatsapp.com/send?text={{ article.title|urlencode }}%20{{ request.build_absolute_uri }}" target="_blank" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg flex items-center transition active:scale-95">
+                    <i class="fab fa-whatsapp mr-1.5"></i> WhatsApp
+                </a>
+                <button onclick="navigator.clipboard.writeText(window.location.href); alert('समाचारको लिङ्क कपी भयो!');" class="bg-gray-200 dark:bg-slate-700 hover:bg-gray-300 dark:hover:bg-slate-600 text-gray-800 dark:text-slate-200 px-3 py-1.5 rounded-lg flex items-center transition active:scale-95">
+                    <i class="fas fa-link mr-1.5"></i> Link
+                </button>
+            </div>
+
+            <!-- Font Size Adjuster (A- / A / A+) -->
+            <div class="flex items-center space-x-1.5 bg-white dark:bg-slate-900 px-2 py-1 rounded-lg border border-gray-200 dark:border-slate-700 shadow-2xs">
+                <span class="text-[11px] text-gray-500 dark:text-slate-400 font-medium mr-1">अक्षर:</span>
+                <button type="button" onclick="adjustFontSize(-2)" title="अक्षर सानो बनाउनुहोस्" class="w-6 h-6 rounded bg-gray-100 dark:bg-slate-800 hover:bg-red-600 hover:text-white text-slate-700 dark:text-slate-300 font-bold text-xs flex items-center justify-center transition active:scale-90">
+                    A-
+                </button>
+                <button type="button" onclick="resetFontSize()" title="सामान्य आकार" class="px-1.5 h-6 rounded bg-gray-100 dark:bg-slate-800 hover:bg-red-600 hover:text-white text-slate-700 dark:text-slate-300 font-bold text-xs flex items-center justify-center transition active:scale-90">
+                    A
+                </button>
+                <button type="button" onclick="adjustFontSize(2)" title="अक्षर ठूलो बनाउनुहोस्" class="w-6 h-6 rounded bg-gray-100 dark:bg-slate-800 hover:bg-red-600 hover:text-white text-slate-700 dark:text-slate-300 font-bold text-xs flex items-center justify-center transition active:scale-90">
+                    A+
+                </button>
+            </div>
+        </div>
+
+        <!-- 🎙️ Audio News Player (Listen to Article) -->
+        <div class="my-6 bg-gradient-to-r from-red-50 via-rose-50 to-orange-50 dark:from-slate-800 dark:via-slate-800/90 dark:to-slate-900 p-4 rounded-2xl border border-red-100 dark:border-slate-700 shadow-sm transition-all">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-full bg-red-600 text-white flex items-center justify-center shadow-md text-base">
+                        <i class="fas fa-headphones"></i>
+                    </div>
+                    <div>
+                        <h4 class="text-sm font-bold text-slate-900 dark:text-white flex items-center space-x-2">
+                            <span>समाचार सुन्नुहोस् (Listen to News)</span>
+                            <span id="audio-status-badge" class="hidden text-[10px] bg-red-600 text-white px-2 py-0.5 rounded-full font-semibold animate-pulse">बज्दैछ...</span>
+                        </h4>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">अडियोमा समाचार सुन्न 'सुन्नुहोस्' बटन दबाउनुहोस्</p>
+                    </div>
+                </div>
+
+                <!-- Controls -->
+                <div class="flex items-center space-x-2">
+                    <button id="btn-audio-play" type="button" onclick="toggleAudioSpeech()" 
+                            class="inline-flex items-center space-x-1.5 bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-4 py-2 rounded-xl transition shadow-md active:scale-95">
+                        <i id="audio-play-icon" class="fas fa-play text-xs"></i>
+                        <span id="audio-play-text">सुन्नुहोस्</span>
+                    </button>
+                    <button id="btn-audio-stop" type="button" onclick="stopAudioSpeech()" 
+                            class="hidden inline-flex items-center space-x-1 bg-gray-200 dark:bg-slate-700 hover:bg-gray-300 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-xs font-semibold px-3 py-2 rounded-xl transition active:scale-95">
+                        <i class="fas fa-stop text-xs"></i>
+                        <span>रोक्नुहोस्</span>
+                    </button>
+                    <!-- Speed Selector -->
+                    <button id="btn-audio-speed" type="button" onclick="cycleAudioSpeed()" 
+                            class="px-2.5 py-2 bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 rounded-xl text-xs font-bold transition hover:border-red-500">
+                        <span id="speed-label">1.0x</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Audio Equalizer Visualizer (animated when playing) -->
+            <div id="audio-visualizer" class="hidden mt-3 pt-3 border-t border-red-100 dark:border-slate-700 flex items-center justify-between">
+                <div class="flex items-end space-x-1 h-5">
+                    <span class="w-1 bg-red-500 rounded-full animate-bounce h-3"></span>
+                    <span class="w-1 bg-red-600 rounded-full animate-bounce h-5" style="animation-delay: 0.1s;"></span>
+                    <span class="w-1 bg-rose-500 rounded-full animate-bounce h-4" style="animation-delay: 0.2s;"></span>
+                    <span class="w-1 bg-red-500 rounded-full animate-bounce h-2" style="animation-delay: 0.3s;"></span>
+                    <span class="w-1 bg-rose-600 rounded-full animate-bounce h-5" style="animation-delay: 0.15s;"></span>
+                </div>
+                <span class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">वाचक: स्वचालित डिजिटल अडियो</span>
+            </div>
+        </div>
+
+        <!-- Full Content -->
+        <div id="article-content-body" class="prose prose-slate max-w-none text-slate-800 dark:text-slate-200 text-base leading-relaxed space-y-4 mb-8 transition-all">
+            {{ article.content|safe }}
+        </div>
+
+        <!-- Tags -->
+        {% if article.tags.exists %}
+        <div class="flex flex-wrap items-center space-x-2 border-t border-gray-100 pt-4 mb-8">
+            <span class="text-xs font-bold text-gray-500 uppercase tracking-wider">Tags:</span>
+            {% for tag in article.tags.all %}
+            <a href="{% url 'tag_detail' tag.slug %}" class="bg-gray-100 hover:bg-red-50 hover:text-red-600 text-gray-700 text-xs font-semibold px-2.5 py-1 rounded-full transition">
+                #{{ tag.name }}
+            </a>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Comments Section -->
+        <section class="border-t-2 border-gray-200 pt-8 mt-10">
+            <h3 class="text-xl font-extrabold text-slate-900 mb-6 flex items-center">
+                <svg class="w-5 h-5 mr-2 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"></path></svg>
+                Comments ({{ comments_count }})
+            </h3>
+
+            <!-- Submit Comment Form -->
+            <form action="{% url 'news:detail' article.slug %}" method="POST" class="bg-slate-50 p-5 rounded-xl border border-slate-200 mb-8 space-y-4">
+                {% csrf_token %}
+                <h4 class="text-sm font-bold text-slate-900">Leave a Comment</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Your Full Name *</label>
+                        <input type="text" name="name" required placeholder="e.g. Ram Shrestha" class="w-full bg-white border border-gray-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-red-600">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Your Email Address *</label>
+                        <input type="email" name="email" required placeholder="name@example.com" class="w-full bg-white border border-gray-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-red-600">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Your Comment *</label>
+                    <textarea name="comment" rows="4" required placeholder="Share your respectful opinion or perspective on this news item..." class="w-full bg-white border border-gray-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-red-600"></textarea>
+                </div>
+                <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 px-5 rounded-lg text-xs transition shadow-sm">
+                    Submit Comment
+                </button>
+            </form>
+
+            <!-- Comments List -->
+            <div class="space-y-4">
+                {% for item in comments %}
+                <div class="bg-gray-50 p-4 rounded-xl border border-gray-200">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="font-bold text-sm text-slate-900">{{ item.name }}</span>
+                        <span class="text-xs text-gray-400">{{ item.created_at|date:"M d, Y - g:i A" }}</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">{{ item.comment }}</p>
+                </div>
+                {% empty %}
+                <p class="text-xs text-gray-500 italic">No approved comments yet. Be the first to join the conversation!</p>
+                {% endfor %}
+            </div>
+        </section>
+    </main>
+
+    <!-- Sidebar (Right 4 cols) -->
+    <aside class="lg:col-span-4 space-y-8">
+        <!-- Related Category Articles -->
+        {% if related_articles %}
+        <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
+            <h3 class="text-base font-extrabold text-slate-900 uppercase tracking-tight border-b border-gray-200 pb-3 mb-4">
+                Related in {{ article.category.name }}
+            </h3>
+            <div class="space-y-4">
+                {% for item in related_articles %}
+                <div class="flex space-x-3 group">
+                    <div class="w-20 h-16 bg-gray-100 rounded overflow-hidden flex-shrink-0">
+                        {% if item.featured_image %}
+                        <img src="{{ item.featured_image.url }}" alt="{{ item.title }}" class="w-full h-full object-cover group-hover:scale-105 transition">
+                        {% endif %}
+                    </div>
+                    <div>
+                        <h4 class="text-xs font-bold text-gray-900 line-clamp-2 leading-snug group-hover:text-red-600 transition">
+                            <a href="{% url 'news:detail' item.slug %}">{{ item.title }}</a>
+                        </h4>
+                        <span class="text-[10px] text-gray-400 block mt-1">{{ item.published_at|date:"M d, Y" }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Latest News -->
+        <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
+            <h3 class="text-base font-extrabold text-slate-900 uppercase tracking-tight border-b border-gray-200 pb-3 mb-4">
+                Latest News
+            </h3>
+            <div class="space-y-3">
+                {% for item in latest_articles %}
+                <div class="pb-3 border-b border-gray-100 last:border-b-0 last:pb-0 group">
+                    <h4 class="text-xs font-bold text-gray-900 group-hover:text-red-600 transition line-clamp-2">
+                        <a href="{% url 'news:detail' item.slug %}">{{ item.title }}</a>
+                    </h4>
+                    <span class="text-[10px] text-gray-400 mt-1 block">{{ item.published_at|date:"M d, Y" }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </aside>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(function() {
+    'use strict';
+
+    /* ═══════════════════════════════════════════════════════
+       1. FONT SIZE ADJUSTER
+    ═══════════════════════════════════════════════════════ */
+    let currentFontSize = parseInt(localStorage.getItem('article_font_size')) || 16;
+    const contentEl = document.getElementById('article-content-body');
+
+    function applyFontSize(size) {
+        if (!contentEl) return;
+        contentEl.style.fontSize = size + 'px';
+        contentEl.style.lineHeight = (size * 1.6) + 'px';
+        localStorage.setItem('article_font_size', size);
+    }
+
+    window.adjustFontSize = function(delta) {
+        currentFontSize = Math.min(26, Math.max(14, currentFontSize + delta));
+        applyFontSize(currentFontSize);
+    };
+
+    window.resetFontSize = function() {
+        currentFontSize = 16;
+        applyFontSize(currentFontSize);
+    };
+
+    applyFontSize(currentFontSize);
+
+    /* ═══════════════════════════════════════════════════════
+       2. AUDIO NEWS PLAYER (TEXT-TO-SPEECH)
+    ═══════════════════════════════════════════════════════ */
+    let synth = window.speechSynthesis;
+    let utterance = null;
+    let isPlaying = false;
+    let speeds = [1.0, 1.25, 1.5, 0.85];
+    let currentSpeedIdx = 0;
+
+    const playBtn = document.getElementById('btn-audio-play');
+    const stopBtn = document.getElementById('btn-audio-stop');
+    const playIcon = document.getElementById('audio-play-icon');
+    const playText = document.getElementById('audio-play-text');
+    const badge = document.getElementById('audio-status-badge');
+    const visualizer = document.getElementById('audio-visualizer');
+    const speedLabel = document.getElementById('speed-label');
+
+    function getArticleText() {
+        const headline = document.querySelector('h1') ? document.querySelector('h1').innerText : '';
+        const bodyText = contentEl ? contentEl.innerText : '';
+        return headline + '. ' + bodyText;
+    }
+
+    window.toggleAudioSpeech = function() {
+        if (!synth) {
+            alert('तपाईंको ब्राउजरमा अडियो स्पिच समर्थन छैन। कृपया Chrome, Edge, वा Safari प्रयोग गर्नुहोस्।');
+            return;
+        }
+
+        if (synth.speaking && isPlaying) {
+            synth.pause();
+            isPlaying = false;
+            updateAudioUI('paused');
+            return;
+        }
+
+        if (synth.paused) {
+            synth.resume();
+            isPlaying = true;
+            updateAudioUI('playing');
+            return;
+        }
+
+        // Start new speech
+        const textToRead = getArticleText();
+        utterance = new SpeechSynthesisUtterance(textToRead);
+        utterance.rate = speeds[currentSpeedIdx];
+
+        // Try to match Nepali or Hindi/English voice
+        const voices = synth.getVoices();
+        const nepaliOrHindiVoice = voices.find(v => v.lang.includes('ne') || v.lang.includes('hi') || v.lang.includes('in'));
+        if (nepaliOrHindiVoice) {
+            utterance.voice = nepaliOrHindiVoice;
+        }
+
+        utterance.onend = function() {
+            isPlaying = false;
+            updateAudioUI('stopped');
+        };
+
+        utterance.onerror = function() {
+            isPlaying = false;
+            updateAudioUI('stopped');
+        };
+
+        synth.cancel(); // Clear any pending
+        synth.speak(utterance);
+        isPlaying = true;
+        updateAudioUI('playing');
+    };
+
+    window.stopAudioSpeech = function() {
+        if (synth) {
+            synth.cancel();
+            isPlaying = false;
+            updateAudioUI('stopped');
+        }
+    };
+
+    window.cycleAudioSpeed = function() {
+        currentSpeedIdx = (currentSpeedIdx + 1) % speeds.length;
+        const newSpeed = speeds[currentSpeedIdx];
+        if (speedLabel) speedLabel.textContent = newSpeed + 'x';
+        if (isPlaying && utterance) {
+            // Restart with new rate
+            synth.cancel();
+            utterance.rate = newSpeed;
+            synth.speak(utterance);
+        }
+    };
+
+    function updateAudioUI(state) {
+        if (state === 'playing') {
+            if (playIcon) playIcon.className = 'fas fa-pause text-xs';
+            if (playText) playText.textContent = 'रोक्नुहोस्';
+            if (badge) badge.classList.remove('hidden');
+            if (visualizer) visualizer.classList.remove('hidden');
+            if (stopBtn) stopBtn.classList.remove('hidden');
+        } else if (state === 'paused') {
+            if (playIcon) playIcon.className = 'fas fa-play text-xs';
+            if (playText) playText.textContent = 'फेरि बजाउनुहोस्';
+            if (badge) badge.classList.add('hidden');
+            if (visualizer) visualizer.classList.add('hidden');
+        } else {
+            if (playIcon) playIcon.className = 'fas fa-play text-xs';
+            if (playText) playText.textContent = 'सुन्नुहोस्';
+            if (badge) badge.classList.add('hidden');
+            if (visualizer) visualizer.classList.add('hidden');
+            if (stopBtn) stopBtn.classList.add('hidden');
+        }
+    }
+
+    // Stop speaking when user navigates away
+    window.addEventListener('beforeunload', function() {
+        if (synth) synth.cancel();
+    });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,91 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Manage Categories - CMS Dashboard{% endblock %}
+
+{% block dashboard_content %}
+<div class="space-y-6">
+    <div class="flex items-center justify-between bg-white p-6 rounded-2xl border border-gray-200 shadow-sm">
+        <div>
+            <h1 class="text-2xl font-black text-slate-900">News Categories</h1>
+            <p class="text-xs text-gray-500 mt-1">Create, organize order, and activate news categories</p>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Add Category Form (4 cols) -->
+        <div class="lg:col-span-4 bg-white p-6 rounded-2xl border border-gray-200 shadow-sm space-y-4">
+            <h3 class="text-base font-bold text-slate-900 border-b border-gray-100 pb-2">Add New Category</h3>
+            
+            <form action="{% url 'dashboard:category_list' %}" method="POST" enctype="multipart/form-data" class="space-y-4">
+                {% csrf_token %}
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Category Name *</label>
+                    <input type="text" name="name" required placeholder="e.g. Economy" class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-red-600">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Description</label>
+                    <textarea name="description" rows="3" placeholder="Category brief overview..." class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-red-600"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Display Order Priority</label>
+                    <input type="number" name="order" value="0" class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-red-600">
+                </div>
+
+                <div class="flex items-center space-x-2 text-xs">
+                    <input type="checkbox" name="is_active" checked class="w-4 h-4 text-red-600 rounded">
+                    <span class="font-medium text-gray-700">Active Navigation Item</span>
+                </div>
+
+                <button type="submit" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 rounded-lg text-xs transition shadow">
+                    Create Category
+                </button>
+            </form>
+        </div>
+
+        <!-- Category List Table (8 cols) -->
+        <div class="lg:col-span-8 bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs text-gray-700">
+                    <thead class="bg-slate-900 text-white uppercase font-bold text-[10px]">
+                        <tr>
+                            <th class="p-3.5">Order</th>
+                            <th class="p-3.5">Category Name</th>
+                            <th class="p-3.5">Slug</th>
+                            <th class="p-3.5">Articles</th>
+                            <th class="p-3.5">Status</th>
+                            <th class="p-3.5 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        {% for cat in categories %}
+                        <tr class="hover:bg-gray-50">
+                            <td class="p-3 font-bold text-slate-900">{{ cat.order }}</td>
+                            <td class="p-3 font-bold text-slate-900">
+                                <a href="{% url 'category_detail' cat.slug %}" target="_blank" class="hover:text-red-600">{{ cat.name }}</a>
+                            </td>
+                            <td class="p-3 text-gray-500">{{ cat.slug }}</td>
+                            <td class="p-3 font-semibold">{{ cat.articles.count }}</td>
+                            <td class="p-3">
+                                {% if cat.is_active %}
+                                <span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-bold text-[10px] uppercase">Active</span>
+                                {% else %}
+                                <span class="bg-gray-100 text-gray-600 px-2 py-0.5 rounded font-bold text-[10px] uppercase">Inactive</span>
+                                {% endif %}
+                            </td>
+                            <td class="p-3 text-right">
+                                <form action="{% url 'dashboard:category_delete' cat.id %}" method="POST" class="inline" onsubmit="return confirm('Delete category {{ cat.name }}?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="text-red-600 hover:text-red-800 font-bold"><i class="fas fa-trash"></i> Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

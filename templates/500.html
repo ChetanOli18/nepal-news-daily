@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+
+{% block title %}500 Server Error - {{ site_settings.site_name }}{% endblock %}
+
+{% block content %}
+<div class="min-h-[50vh] flex flex-col items-center justify-center text-center p-6 space-y-4">
+    <h1 class="text-8xl font-black text-rose-600 tracking-tighter">500</h1>
+    <h2 class="text-2xl font-bold text-slate-900">Internal Server Error</h2>
+    <p class="text-xs sm:text-sm text-gray-500 max-w-md">
+        Something went wrong on our server. Our technical team has been notified.
+    </p>
+    <div class="pt-4">
+        <a href="{% url 'core:home' %}" class="bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 px-6 rounded-lg text-xs transition shadow-md">
+            Return to Homepage
+        </a>
+    </div>
+</div>
+{% endblock %}

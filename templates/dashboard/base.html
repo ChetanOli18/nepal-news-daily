@@ -1,0 +1,201 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}CMS Dashboard - {{ site_settings.site_name }}{% endblock %}</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css">
+
+    <!-- Dynamic Favicon from Site Settings -->
+    {% if site_settings.favicon %}
+    <link rel="icon" type="image/x-icon" href="{{ site_settings.favicon.url }}">
+    <link rel="shortcut icon" href="{{ site_settings.favicon.url }}">
+    {% endif %}
+    
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-gray-100 text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Top Dashboard Navbar -->
+    <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
+        <div class="px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <button onclick="document.getElementById('dash-sidebar').classList.toggle('-translate-x-full')" class="lg:hidden p-2 text-slate-300 hover:text-white">
+                    <i class="fas fa-bars text-lg"></i>
+                </button>
+                <a href="{% url 'dashboard:index' %}" class="flex items-center space-x-2">
+                    <div class="w-8 h-8 bg-red-600 rounded text-white font-black text-lg flex items-center justify-center">N</div>
+                    <span class="font-extrabold text-lg text-white tracking-tight hidden sm:inline">News CMS Dashboard</span>
+                </a>
+            </div>
+
+            <div class="flex min-w-0 items-center gap-2 sm:gap-4 text-xs font-semibold">
+                <a href="{% url 'core:home' %}" target="_blank" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded transition flex items-center">
+                    <i class="fas fa-globe sm:mr-1.5"></i><span class="hidden sm:inline">View Public Site</span>
+                </a>
+                <div class="relative group">
+                    <a href="{% url 'accounts:profile' %}" class="flex max-w-28 sm:max-w-none items-center gap-2 bg-slate-800 hover:bg-slate-700 px-2 sm:px-3 py-1.5 rounded transition">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                        <span class="min-w-0 truncate text-white font-bold">{{ user.get_full_name|default:user.username }}</span>
+                    </a>
+                </div>
+                <a href="{% url 'accounts:logout' %}" class="bg-red-600 hover:bg-red-700 text-white px-2 sm:px-3 py-1.5 rounded transition">
+                    <i class="fas fa-sign-out-alt sm:hidden" aria-label="Logout"></i><span class="hidden sm:inline">Logout</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <div class="flex flex-1">
+        <!-- Sidebar Navigation -->
+        <aside id="dash-sidebar" class="w-64 bg-slate-900 text-slate-300 border-r border-slate-800 flex-shrink-0 fixed lg:static inset-y-0 left-0 z-40 transform -translate-x-full lg:translate-x-0 transition duration-300 ease-in-out overflow-y-auto">
+            <div class="p-4 space-y-6">
+                <!-- User Info Header -->
+                <div class="bg-slate-800 p-3.5 rounded-xl border border-slate-700 flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-full bg-red-600 text-white font-black flex items-center justify-center text-sm shadow">
+                        {{ user.username|slice:":1"|upper }}
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-white text-xs">{{ user.get_full_name|default:user.username }}</h4>
+                        <span class="text-[10px] font-semibold text-slate-400 block uppercase">
+                            {% if user.is_superuser %}
+                                Super Admin
+                            {% elif user.profile.role == 'editor' %}
+                                Editor
+                            {% elif user.profile.role == 'author' %}
+                                Author
+                            {% else %}
+                                Staff
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Main Menu -->
+                <nav class="space-y-6 text-xs font-medium">
+                    <!-- Dashboard Overview — visible to ALL roles -->
+                    <div>
+                        <a href="{% url 'dashboard:index' %}" class="flex items-center px-3 py-2 rounded-lg text-slate-100 hover:bg-red-600 transition font-bold">
+                            <i class="fas fa-chart-line w-5 mr-2 text-red-500"></i> Dashboard Overview
+                        </a>
+                    </div>
+
+                    <!-- Content Group — News visible to ALL; Categories/Tags/Authors only for Editor+ -->
+                    <div>
+                        <span class="px-3 text-[10px] font-extrabold uppercase tracking-wider text-slate-500 block mb-2">Content</span>
+                        <div class="space-y-1">
+                            <a href="{% url 'dashboard:news_list' %}" class="flex items-center px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                                <i class="fas fa-newspaper w-5 mr-2 text-slate-400"></i> All News
+                            </a>
+                            <a href="{% url 'dashboard:news_add' %}" class="flex items-center px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                                <i class="fas fa-plus-circle w-5 mr-2 text-slate-400"></i> Add News Article
+                            </a>
+                            <a href="{% url 'dashboard:news_list' %}?status=trash" class="flex items-center px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                                <i class="fas fa-trash-alt w-5 mr-2 text-slate-400"></i> Trash / Recovery
+                            </a>
+                            {% if user.is_superuser or user.profile.role == 'editor' %}
+                            <a href="{% url 'dashboard:category_list' %}" class="flex items-center px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                                <i class="fas fa-folder w-5 mr-2 text-slate-400"></i> Categories
+                            </a>
+                            <a href="{% url 'dashboard:tag_list' %}" class="flex items-center px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                                <i class="fas fa-tags w-5 mr-2 text-slate-400"></i> Tags
+                            </a>
+                            {% endif %}
+                            {% if user.is_superuser or user.profile.role == 'super_admin' %}
+                            <a href="{% url 'dashboard:author_list' %}" class="flex items-center px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                                <i class="fas fa-user-edit w-5 mr-2 text-slate-400"></i> Authors & Users
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Media Group — Only for Editor and Super Admin -->
+                    {% if user.is_superuser or user.profile.role == 'editor' or user.profile.role == 'super_admin' %}
+                    <div>
+                        <span class="px-3 text-[10px] font-extrabold uppercase tracking-wider text-slate-500 block mb-2">Media</span>
+                        <div class="space-y-1">
+                            <a href="{% url 'dashboard:gallery_list' %}" class="flex items-center px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                                <i class="fas fa-images w-5 mr-2 text-slate-400"></i> Photo Galleries
+                            </a>
+                            <a href="{% url 'dashboard:video_list' %}" class="flex items-center px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                                <i class="fas fa-video w-5 mr-2 text-slate-400"></i> Video News
+                            </a>
+                            <a href="{% url 'dashboard:media_library' %}" class="flex items-center px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                                <i class="fas fa-photo-video w-5 mr-2 text-slate-400"></i> Media Library
+                            </a>
+                            <a href="{% url 'dashboard:epaper_list' %}" class="flex items-center px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition font-semibold">
+                                <i class="far fa-newspaper w-5 mr-2 text-red-500"></i> ई-कागज (E-Paper)
+                            </a>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Engagement Group — Comments for Editor+; Contact/Subscribers for Editor+ -->
+                    {% if user.is_superuser or user.profile.role == 'editor' or user.profile.role == 'super_admin' %}
+                    <div>
+                        <span class="px-3 text-[10px] font-extrabold uppercase tracking-wider text-slate-500 block mb-2">Engagement</span>
+                        <div class="space-y-1">
+                            <a href="{% url 'dashboard:comments_list' %}" class="flex items-center justify-between px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                                <span><i class="fas fa-comments w-5 mr-2 text-slate-400"></i> Comments</span>
+                                {% if pending_comments %}
+                                <span class="bg-amber-500 text-slate-900 font-bold px-1.5 py-0.5 rounded-full text-[10px]">{{ pending_comments }}</span>
+                                {% endif %}
+                            </a>
+                            <a href="{% url 'dashboard:messages_list' %}" class="flex items-center justify-between px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                                <span><i class="fas fa-envelope w-5 mr-2 text-slate-400"></i> Contact Messages</span>
+                                {% if unread_messages %}
+                                <span class="bg-red-500 text-white font-bold px-1.5 py-0.5 rounded-full text-[10px]">{{ unread_messages }}</span>
+                                {% endif %}
+                            </a>
+                            <a href="{% url 'dashboard:subscribers_list' %}" class="flex items-center px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                                <i class="fas fa-at w-5 mr-2 text-slate-400"></i> Newsletter Subscribers
+                            </a>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Website Settings — SUPER ADMIN only -->
+                    {% if user.is_superuser or user.profile.role == 'super_admin' %}
+                    <div>
+                        <span class="px-3 text-[10px] font-extrabold uppercase tracking-wider text-slate-500 block mb-2">Website Settings</span>
+                        <div class="space-y-1">
+                            <a href="{% url 'dashboard:breaking_list' %}" class="flex items-center px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                                <i class="fas fa-bolt w-5 mr-2 text-slate-400"></i> Breaking News Ticker
+                            </a>
+                            <a href="{% url 'dashboard:site_settings' %}" class="flex items-center px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                                <i class="fas fa-cog w-5 mr-2 text-slate-400"></i> Site & Social Settings
+                            </a>
+                            <a href="{% url 'dashboard:audit_log' %}" class="flex items-center px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                                <i class="fas fa-clipboard-list w-5 mr-2 text-slate-400"></i> Audit Log
+                            </a>
+                            <a href="{% url 'dashboard:system_health' %}" class="flex items-center px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                                <i class="fas fa-heartbeat w-5 mr-2 text-slate-400"></i> System Health
+                            </a>
+                        </div>
+                    </div>
+                    {% endif %}
+                </nav>
+            </div>
+        </aside>
+
+        <!-- Main Dashboard Workspace -->
+        <main id="dashboard-main" class="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto" aria-live="polite">
+            {% include 'includes/messages.html' %}
+            {% block dashboard_content %}{% endblock %}
+        </main>
+    </div>
+
+    <div id="dashboard-page-scripts" hidden>
+        {% block extra_scripts %}{% endblock %}
+    </div>
+    <script src="{% static 'js/dashboard-navigation.js' %}" defer></script>
+</body>
+</html>

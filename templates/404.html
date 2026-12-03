@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+
+{% block title %}404 Page Not Found - {{ site_settings.site_name }}{% endblock %}
+
+{% block content %}
+<div class="min-h-[50vh] flex flex-col items-center justify-center text-center p-6 space-y-4">
+    <h1 class="text-8xl font-black text-red-600 tracking-tighter">404</h1>
+    <h2 class="text-2xl font-bold text-slate-900">Oops! Article or Page Not Found</h2>
+    <p class="text-xs sm:text-sm text-gray-500 max-w-md">
+        The news article or page you are searching for may have been moved, renamed, or deleted.
+    </p>
+    <div class="pt-4">
+        <a href="{% url 'core:home' %}" class="bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 px-6 rounded-lg text-xs transition shadow-md">
+            Return to Homepage
+        </a>
+    </div>
+</div>
+{% endblock %}

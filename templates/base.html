@@ -1,0 +1,185 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ site_settings.site_name|default:"Nepal News Daily" }} - {{ site_settings.tagline|default:"Breaking News Portal" }}{% endblock %}</title>
+
+    <!-- Dynamic Favicon -->
+    {% if site_settings.favicon %}
+    <link rel="icon" type="image/x-icon" href="{{ site_settings.favicon.url }}">
+    <link rel="shortcut icon" href="{{ site_settings.favicon.url }}">
+    {% else %}
+    <link rel="icon" type="image/x-icon" href="/static/images/favicon.ico" onerror="this.remove()">
+    {% endif %}
+
+    <!-- Theme Initialization (Zero Flash) -->
+    <script>
+        (function() {
+            const savedTheme = localStorage.getItem('site_theme');
+            if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        })();
+    </script>
+
+    <meta name="description" content="{% block meta_description %}{{ site_settings.site_description }}{% endblock %}">
+    <meta name="robots" content="index, follow">
+    {% if site_settings.google_site_verification %}
+    <meta name="google-site-verification" content="{{ site_settings.google_site_verification }}">
+    {% endif %}
+    {% if site_settings.google_analytics_id %}
+    <script async src="https://www.googletagmanager.com/gtag/js?id={{ site_settings.google_analytics_id }}"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', '{{ site_settings.google_analytics_id|escapejs }}');
+    </script>
+    {% endif %}
+    
+    <!-- Open Graph / Social Sharing -->
+    <meta property="og:title" content="{% block og_title %}{{ site_settings.site_name }}{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}{{ site_settings.site_description }}{% endblock %}">
+    {% block og_image %}
+    {% if site_settings.logo %}
+    <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ site_settings.logo.url }}">
+    {% endif %}
+    {% endblock %}
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    animation: {
+                        'marquee': 'marquee 25s linear infinite',
+                    },
+                    keyframes: {
+                        marquee: {
+                            '0%': { transform: 'translateX(0%)' },
+                            '100%': { transform: 'translateX(-50%)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/site.css' %}">
+    
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .line-clamp-3 {
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        /* ═══════════════════════════════════════════
+           DARK THEME GLOBAL OVERRIDES
+        ═══════════════════════════════════════════ */
+        html.dark {
+            color-scheme: dark;
+        }
+        html.dark body {
+            background-color: #0b0f19 !important;
+            color: #f1f5f9 !important;
+        }
+        html.dark .bg-white {
+            background-color: #111827 !important;
+            color: #f1f5f9 !important;
+        }
+        html.dark .bg-gray-50 {
+            background-color: #0b0f19 !important;
+        }
+        html.dark .bg-slate-50 {
+            background-color: #1e293b !important;
+        }
+        html.dark .bg-gray-100 {
+            background-color: #1f2937 !important;
+        }
+        html.dark .text-slate-900,
+        html.dark .text-gray-900 {
+            color: #f8fafc !important;
+        }
+        html.dark .text-slate-800,
+        html.dark .text-gray-800 {
+            color: #e2e8f0 !important;
+        }
+        html.dark .text-slate-700,
+        html.dark .text-gray-700 {
+            color: #cbd5e1 !important;
+        }
+        html.dark .text-slate-600,
+        html.dark .text-gray-600 {
+            color: #94a3b8 !important;
+        }
+        html.dark .text-gray-500,
+        html.dark .text-slate-500 {
+            color: #64748b !important;
+        }
+        html.dark .border-gray-100,
+        html.dark .border-gray-200,
+        html.dark .border-gray-300 {
+            border-color: #1f2937 !important;
+        }
+        html.dark input,
+        html.dark textarea,
+        html.dark select {
+            background-color: #1f2937 !important;
+            color: #f8fafc !important;
+            border-color: #374151 !important;
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-gray-50 text-slate-800 antialiased min-h-screen flex flex-col justify-between">
+
+    <div>
+        <!-- Navbar -->
+        {% include 'includes/navbar.html' %}
+        
+        <!-- Breaking News Ticker -->
+        {% include 'includes/ticker.html' %}
+        
+        <!-- Toast / Alert Messages -->
+        {% include 'includes/messages.html' %}
+
+        <!-- Main Content -->
+        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <!-- Footer -->
+    {% include 'includes/footer.html' %}
+
+    <!-- Utility Modals (E-Paper, Horoscope, Rates, NEPSE) -->
+    {% include 'includes/utility_modals.html' %}
+
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

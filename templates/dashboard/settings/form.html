@@ -1,0 +1,410 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Site & Social Media Settings - CMS Dashboard{% endblock %}
+
+{% block extra_head %}{% endblock %}
+
+{% block dashboard_content %}
+<style>
+    .cropper-wrapper { max-height: 340px; background: #1e293b; border-radius: 12px; overflow: hidden; }
+    .crop-modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 9999; align-items: center; justify-content: center; }
+    .crop-modal-overlay.active { display: flex; }
+    .crop-modal { background: #fff; border-radius: 16px; padding: 24px; max-width: 560px; width: 95%; box-shadow: 0 25px 60px rgba(0,0,0,0.4); }
+    .preview-img { border-radius: 8px; border: 2px dashed #e5e7eb; object-fit: contain; background: #f8fafc; }
+    .favicon-preview { width: 32px; height: 32px; border-radius: 4px; object-fit: cover; border: 1px solid #e5e7eb; }
+</style>
+<div class="max-w-4xl mx-auto space-y-6">
+    <div class="flex items-center justify-between bg-white p-6 rounded-2xl border border-gray-200 shadow-sm">
+        <div>
+            <h1 class="text-2xl font-black text-slate-900">Portal & Social Settings</h1>
+            <p class="text-xs text-gray-500 mt-1">Configure global news portal metadata, logos, contact info, and social media links</p>
+        </div>
+    </div>
+
+    <form action="{% url 'dashboard:site_settings' %}" method="POST" enctype="multipart/form-data" id="settings-form" class="bg-white p-6 sm:p-8 rounded-2xl border border-gray-200 shadow-sm space-y-8">
+        {% csrf_token %}
+
+        <!-- Hidden fields for cropped image data -->
+        <input type="hidden" name="logo_cropped_data" id="logo_cropped_data">
+        <input type="hidden" name="header_cover_cropped_data" id="header_cover_cropped_data">
+
+        <!-- ── GENERAL INFO ── -->
+        <div>
+            <h3 class="text-base font-bold text-slate-900 border-b border-gray-100 pb-3 mb-4">General Portal Information</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Website Name *</label>
+                    <input type="text" name="site_name" value="{{ site.site_name }}" required class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-red-600">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Tagline / Motto</label>
+                    <input type="text" name="tagline" value="{{ site.tagline }}" class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-red-600">
+                </div>
+            </div>
+            <div class="mt-4">
+                <label class="block text-xs font-semibold text-gray-700 mb-1">Global Site Meta Description</label>
+                <textarea name="site_description" rows="3" class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-red-600">{{ site.site_description }}</textarea>
+            </div>
+        </div>
+
+        <!-- ── LOGO, FAVICON & HEADER COVER ── -->
+        <div>
+            <h3 class="text-base font-bold text-slate-900 border-b border-gray-100 pb-3 mb-4">🖼️ Logo, Favicon & Header Cover</h3>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+
+                <!-- LOGO with Cropper -->
+                <div class="sm:col-span-1">
+                    <label class="block text-xs font-semibold text-gray-700 mb-2">Header Logo</label>
+                    {% if site.logo %}
+                    <div class="mb-2 flex items-center space-x-2">
+                        <img src="{{ site.logo.url }}" alt="Current Logo" class="h-10 object-contain preview-img p-1">
+                        <span class="text-xs text-green-600 font-medium">✓ Current logo</span>
+                    </div>
+                    {% endif %}
+                    <div id="logo-preview-container" class="hidden mb-3">
+                        <img id="logo-preview" class="h-12 object-contain preview-img p-1 w-full" alt="Logo preview">
+                    </div>
+                    <label class="flex flex-col items-center justify-center w-full h-20 border-2 border-dashed border-gray-300 rounded-xl cursor-pointer hover:border-red-500 hover:bg-red-50 transition bg-gray-50">
+                        <svg class="w-6 h-6 text-gray-400 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                        <span class="text-xs text-gray-500">Click to upload logo</span>
+                        <input type="file" name="logo" id="logo-upload" accept="image/png,image/jpeg,image/webp" class="hidden">
+                    </label>
+                    <p class="text-xs text-gray-400 mt-1">PNG, JPEG or WebP; crop & zoom after upload.</p>
+                    {% if site.logo %}
+                    <label class="mt-2 flex items-center gap-2 text-xs text-red-700"><input type="checkbox" name="remove_logo"> Remove current logo</label>
+                    {% endif %}
+                </div>
+
+                <!-- FAVICON -->
+                <div class="sm:col-span-1">
+                    <label class="block text-xs font-semibold text-gray-700 mb-2">Favicon Icon <span class="font-normal text-gray-400">(shown in browser tab)</span></label>
+                    {% if site.favicon %}
+                    <div class="mb-2 flex items-center space-x-2">
+                        <img src="{{ site.favicon.url }}" alt="Favicon" class="favicon-preview">
+                        <span class="text-xs text-green-600 font-medium">✓ Active favicon</span>
+                    </div>
+                    {% else %}
+                    <div class="mb-2 flex items-center space-x-2">
+                        <div class="w-8 h-8 bg-gray-200 rounded flex items-center justify-center">
+                            <svg class="w-4 h-4 text-gray-400" fill="currentColor" viewBox="0 0 20 20"><path d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm0 2h12v10H4V5z"/></svg>
+                        </div>
+                        <span class="text-xs text-gray-400">No favicon set</span>
+                    </div>
+                    {% endif %}
+
+                    <div id="favicon-preview-container" class="hidden mb-2">
+                        <div class="flex items-center space-x-2">
+                            <img id="favicon-preview" class="favicon-preview" alt="Favicon preview">
+                            <span class="text-xs text-blue-600">Preview</span>
+                        </div>
+                    </div>
+
+                    <label class="flex flex-col items-center justify-center w-full h-20 border-2 border-dashed border-gray-300 rounded-xl cursor-pointer hover:border-red-500 hover:bg-red-50 transition bg-gray-50">
+                        <svg class="w-5 h-5 text-gray-400 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
+                        <span class="text-xs text-gray-500">Upload favicon</span>
+                        <input type="file" name="favicon" id="favicon-upload" accept="image/png,image/jpeg,image/webp,.ico" class="hidden">
+                    </label>
+                    <p class="text-xs text-gray-400 mt-1">ICO / PNG, ideally 32×32 or 64×64 px.</p>
+                    {% if site.favicon %}
+                    <label class="mt-2 flex items-center gap-2 text-xs text-red-700"><input type="checkbox" name="remove_favicon"> Remove current favicon</label>
+                    {% endif %}
+                </div>
+
+                <!-- HEADER COVER PHOTO with Cropper -->
+                <div class="sm:col-span-1">
+                    <label class="block text-xs font-semibold text-gray-700 mb-2">Header Cover Photo <span class="font-normal text-gray-400">(background behind logo)</span></label>
+                    {% if site.header_cover %}
+                    <div class="mb-2">
+                        <img src="{{ site.header_cover.url }}" alt="Cover" class="w-full h-16 object-cover rounded-lg border border-gray-200">
+                        <span class="text-xs text-green-600 font-medium">✓ Active cover</span>
+                    </div>
+                    {% endif %}
+                    <div id="cover-preview-container" class="hidden mb-3">
+                        <img id="cover-preview" class="w-full h-16 object-cover rounded-lg border border-gray-200" alt="Cover preview">
+                    </div>
+                    <label class="flex flex-col items-center justify-center w-full h-20 border-2 border-dashed border-gray-300 rounded-xl cursor-pointer hover:border-red-500 hover:bg-red-50 transition bg-gray-50">
+                        <svg class="w-6 h-6 text-gray-400 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><circle cx="12" cy="13" r="3"></circle></svg>
+                        <span class="text-xs text-gray-500">Upload cover photo</span>
+                        <input type="file" name="header_cover" id="cover-upload" accept="image/png,image/jpeg,image/webp" class="hidden">
+                    </label>
+                    <p class="text-xs text-gray-400 mt-1">Landscape photo (e.g. mountains). Crop & zoom.</p>
+                    {% if site.header_cover %}
+                    <label class="mt-2 flex items-center gap-2 text-xs text-red-700"><input type="checkbox" name="remove_header_cover"> Remove current cover</label>
+                    {% endif %}
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ── CONTACT DETAILS ── -->
+        <div class="border-t border-gray-100 pt-6">
+            <h3 class="text-base font-bold text-slate-900 mb-4">Contact Details</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Contact Email</label>
+                    <input type="email" name="contact_email" value="{{ site.contact_email }}" class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-red-600">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Contact Telephone</label>
+                    <input type="text" name="contact_phone" value="{{ site.contact_phone }}" class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-red-600">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Office Address</label>
+                    <input type="text" name="contact_address" value="{{ site.contact_address }}" class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-red-600">
+                </div>
+            </div>
+            <div class="mt-4">
+                <label class="block text-xs font-semibold text-gray-700 mb-1">Google Maps link</label>
+                <input type="url" name="google_maps_url" value="{{ site.google_maps_url }}" placeholder="https://maps.google.com/..." class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-red-600">
+            </div>
+        </div>
+
+        <!-- ── SOCIAL MEDIA ── -->
+        <div class="border-t border-gray-100 pt-6">
+            <h3 class="text-base font-bold text-slate-900 mb-4">Social Media Integration</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1"><i class="fab fa-facebook text-blue-600 mr-1"></i> Facebook Page URL</label>
+                    <input type="url" name="facebook_url" value="{{ site.facebook_url }}" class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-red-600">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1"><i class="fab fa-x-twitter text-slate-900 mr-1"></i> X / Twitter URL</label>
+                    <input type="url" name="twitter_url" value="{{ site.twitter_url }}" class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-red-600">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1"><i class="fab fa-instagram text-pink-600 mr-1"></i> Instagram URL</label>
+                    <input type="url" name="instagram_url" value="{{ site.instagram_url }}" class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-red-600">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1"><i class="fab fa-youtube text-red-600 mr-1"></i> YouTube Channel URL</label>
+                    <input type="url" name="youtube_url" value="{{ site.youtube_url }}" class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-red-600">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1"><i class="fab fa-tiktok text-slate-900 mr-1"></i> TikTok Profile URL</label>
+                    <input type="url" name="tiktok_url" value="{{ site.tiktok_url }}" class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-red-600">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Footer Copyright Text</label>
+                    <input type="text" name="footer_copyright" value="{{ site.footer_copyright }}" class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-red-600">
+                </div>
+            </div>
+        </div>
+
+        <div class="border-t border-gray-100 pt-6">
+            <h3 class="text-base font-bold text-slate-900 mb-1">Search & Analytics</h3>
+            <p class="text-xs text-gray-500 mb-4">Optional integrations. Search verification uses a meta tag; Google Analytics loads only when a valid GA4 ID is saved and may use third-party cookies. Built-in dashboard analytics stores aggregate views only.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Google Search Console verification token</label>
+                    <input type="text" name="google_site_verification" value="{{ site.google_site_verification }}" maxlength="255" class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-red-600">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Google Analytics 4 measurement ID</label>
+                    <input type="text" name="google_analytics_id" value="{{ site.google_analytics_id }}" placeholder="G-XXXXXXXXXX" pattern="G-[A-Za-z0-9]+" class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-red-600">
+                </div>
+            </div>
+        </div>
+
+        <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 px-8 rounded-lg text-sm transition shadow">
+            💾 Save Site Settings
+        </button>
+    </form>
+</div>
+
+
+<!-- ═══════════════════════════════════════════
+     CROP MODAL — Logo
+═══════════════════════════════════════════ -->
+<div id="logo-crop-modal" class="crop-modal-overlay" role="dialog" aria-modal="true" aria-label="Crop Logo">
+    <div class="crop-modal">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-bold text-slate-900">✂️ Crop Logo</h3>
+            <button type="button" data-crop-action="logo:close" class="text-gray-400 hover:text-red-600 transition text-2xl leading-none">&times;</button>
+        </div>
+        <div class="cropper-wrapper mb-4">
+            <img id="logo-crop-image" src="" alt="Logo to crop" class="max-w-full">
+        </div>
+        <!-- Zoom controls -->
+        <div class="flex items-center justify-center space-x-3 mb-4">
+            <button type="button" data-crop-action="logo:zoom-out" class="px-3 py-1.5 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm font-medium transition">🔍 Zoom Out</button>
+            <button type="button" data-crop-action="logo:zoom-in" class="px-3 py-1.5 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm font-medium transition">🔎 Zoom In</button>
+            <button type="button" data-crop-action="logo:rotate" class="px-3 py-1.5 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm font-medium transition">↺ Rotate</button>
+            <button type="button" data-crop-action="logo:reset" class="px-3 py-1.5 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm font-medium transition">↩ Reset</button>
+        </div>
+        <div class="flex justify-end space-x-3">
+            <button type="button" data-crop-action="logo:close" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-slate-700 rounded-lg text-sm font-medium transition">Cancel</button>
+            <button type="button" data-crop-action="logo:apply" class="px-6 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm font-bold transition shadow">✓ Apply Crop</button>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     CROP MODAL — Header Cover
+═══════════════════════════════════════════ -->
+<div id="cover-crop-modal" class="crop-modal-overlay" role="dialog" aria-modal="true" aria-label="Crop Header Cover">
+    <div class="crop-modal">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-bold text-slate-900">✂️ Crop Header Cover Photo</h3>
+            <button type="button" data-crop-action="cover:close" class="text-gray-400 hover:text-red-600 transition text-2xl leading-none">&times;</button>
+        </div>
+        <div class="cropper-wrapper mb-4">
+            <img id="cover-crop-image" src="" alt="Cover to crop" class="max-w-full">
+        </div>
+        <div class="flex items-center justify-center space-x-3 mb-4">
+            <button type="button" data-crop-action="cover:zoom-out" class="px-3 py-1.5 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm font-medium transition">🔍 Zoom Out</button>
+            <button type="button" data-crop-action="cover:zoom-in" class="px-3 py-1.5 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm font-medium transition">🔎 Zoom In</button>
+            <button type="button" data-crop-action="cover:rotate" class="px-3 py-1.5 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm font-medium transition">↺ Rotate</button>
+            <button type="button" data-crop-action="cover:reset" class="px-3 py-1.5 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm font-medium transition">↩ Reset</button>
+        </div>
+        <div class="flex justify-end space-x-3">
+            <button type="button" data-crop-action="cover:close" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-slate-700 rounded-lg text-sm font-medium transition">Cancel</button>
+            <button type="button" data-crop-action="cover:apply" class="px-6 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm font-bold transition shadow">✓ Apply Crop</button>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
+<script>
+'use strict';
+
+let logoCropper  = null;
+let coverCropper = null;
+let logoOriginalFile  = null;
+let coverOriginalFile = null;
+
+// ── FAVICON PREVIEW (no crop needed) ──────────────
+document.getElementById('favicon-upload').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+        const container = document.getElementById('favicon-preview-container');
+        const img = document.getElementById('favicon-preview');
+        img.src = ev.target.result;
+        container.classList.remove('hidden');
+    };
+    reader.readAsDataURL(file);
+});
+
+// ── LOGO CROP ─────────────────────────────────────
+document.getElementById('logo-upload').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    logoOriginalFile = file;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+        const img = document.getElementById('logo-crop-image');
+        img.src = ev.target.result;
+        document.getElementById('logo-crop-modal').classList.add('active');
+
+        if (logoCropper) { logoCropper.destroy(); logoCropper = null; }
+        setTimeout(function() {
+            logoCropper = new Cropper(img, {
+                aspectRatio: NaN,            // Free crop
+                viewMode: 1,
+                autoCropArea: 0.9,
+                movable: true,
+                zoomable: true,
+                scalable: true,
+                cropBoxResizable: true,
+                background: true,
+            });
+        }, 100);
+    };
+    reader.readAsDataURL(file);
+});
+
+// ── COVER CROP ─────────────────────────────────────
+document.getElementById('cover-upload').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    coverOriginalFile = file;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+        const img = document.getElementById('cover-crop-image');
+        img.src = ev.target.result;
+        document.getElementById('cover-crop-modal').classList.add('active');
+
+        if (coverCropper) { coverCropper.destroy(); coverCropper = null; }
+        setTimeout(function() {
+            coverCropper = new Cropper(img, {
+                aspectRatio: 5 / 1,          // Wide landscape ratio for header
+                viewMode: 1,
+                autoCropArea: 0.95,
+                movable: true,
+                zoomable: true,
+                scalable: true,
+                cropBoxResizable: true,
+                background: true,
+            });
+        }, 100);
+    };
+    reader.readAsDataURL(file);
+});
+
+function closeCropModal(type) {
+    document.getElementById(type + '-crop-modal').classList.remove('active');
+    if (type === 'logo' && logoCropper)   { logoCropper.destroy();   logoCropper  = null; }
+    if (type === 'cover' && coverCropper) { coverCropper.destroy();  coverCropper = null; }
+}
+
+function applyCrop(type) {
+    const cropper = type === 'logo' ? logoCropper : coverCropper;
+    if (!cropper) return;
+
+    const canvas = cropper.getCroppedCanvas({
+        maxWidth:  type === 'logo' ? 800  : 2400,
+        maxHeight: type === 'logo' ? 400  : 480,
+        imageSmoothingEnabled: true,
+        imageSmoothingQuality: 'high',
+    });
+
+    canvas.toBlob(function(blob) {
+        const originalFile = type === 'logo' ? logoOriginalFile : coverOriginalFile;
+        const ext = (originalFile && originalFile.name.split('.').pop()) || 'png';
+        const mime = blob.type || 'image/png';
+        const fileName = type + '-cropped.' + ext;
+
+        // Replace the file input's file list with the cropped blob
+        const croppedFile = new File([blob], fileName, { type: mime });
+        const dt = new DataTransfer();
+        dt.items.add(croppedFile);
+
+        const fileInput = document.getElementById(type + '-upload');
+        fileInput.files = dt.files;
+
+        // Show preview
+        const previewContainer = document.getElementById(type + '-preview-container');
+        const previewImg = document.getElementById(type + '-preview');
+        previewImg.src = canvas.toDataURL(mime);
+        previewContainer.classList.remove('hidden');
+
+        closeCropModal(type);
+    }, 'image/png');
+}
+
+// Close modal on overlay click
+['logo-crop-modal', 'cover-crop-modal'].forEach(function(id) {
+    document.getElementById(id).addEventListener('click', function(e) {
+        if (e.target === this) closeCropModal(id.replace('-crop-modal', ''));
+    });
+});
+
+document.querySelectorAll('[data-crop-action]').forEach(function(button) {
+    button.addEventListener('click', function() {
+        const [type, action] = button.dataset.cropAction.split(':');
+        const cropper = type === 'logo' ? logoCropper : coverCropper;
+        if (action === 'close') closeCropModal(type);
+        else if (action === 'apply') applyCrop(type);
+        else if (cropper && action === 'zoom-in') cropper.zoom(0.1);
+        else if (cropper && action === 'zoom-out') cropper.zoom(-0.1);
+        else if (cropper && action === 'rotate') cropper.rotate(-90);
+        else if (cropper && action === 'reset') cropper.reset();
+    });
+});
+</script>
+{% endblock %}

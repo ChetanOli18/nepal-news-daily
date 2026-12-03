@@ -1,0 +1,687 @@
+<!-- ═══════════════════════════════════════════════════════
+     NEWS PORTAL UTILITY MODALS
+     1. Digital E-Paper Modal
+     2. Daily Horoscope (आजको राशिफल) Modal
+     3. Gold & Forex Rates (सुनचाँदी र विदेशी मुद्रा) Modal
+     4. NEPSE Market Summary (नेप्से परिसूचक) Modal
+═══════════════════════════════════════════════════════ -->
+
+<!-- 1. 📰 DIGITAL E-PAPER MODAL -->
+<div id="epaper-modal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="relative w-full max-w-4xl bg-white dark:bg-slate-900 rounded-2xl shadow-2xl overflow-hidden border border-gray-200 dark:border-slate-800 my-8 transition-all">
+        <!-- Modal Header -->
+        <div class="flex items-center justify-between px-6 py-4 bg-slate-900 text-white border-b border-slate-800">
+            <div class="flex items-center space-x-3">
+                <div class="w-9 h-9 rounded-lg bg-red-600 flex items-center justify-center text-white">
+                    <i class="far fa-newspaper text-lg"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-base sm:text-lg flex items-center space-x-2">
+                        <span>{{ latest_epaper.title|default:"डिजिटल ई-कागज (Digital E-Paper)" }}</span>
+                        <span class="text-xs bg-red-600/80 px-2 py-0.5 rounded text-white font-medium">आजको अङ्क</span>
+                    </h3>
+                    <p class="text-xs text-slate-400">
+                        {% if latest_epaper.nepali_date %}
+                            {{ latest_epaper.nepali_date }}
+                        {% elif latest_epaper.edition_date %}
+                            {{ latest_epaper.edition_date|date:"l, F j, Y" }}
+                        {% else %}
+                            वि.सं. २०८३ कार्तिक १२, बुधबार (Today's Print Edition)
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+            <button onclick="closeModal('epaper-modal')" class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800 transition">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+
+        <!-- Modal Body: Pages Preview -->
+        <div class="p-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-gray-100 dark:border-slate-800">
+                <div class="flex items-center space-x-2 text-xs text-gray-500 dark:text-slate-400">
+                    <span>कुल पृष्ठ: <strong>{{ latest_epaper.total_pages|default:8 }} पृष्ठ</strong></span>
+                    <span>•</span>
+                    <span>संस्करण: <strong>काठमाडौँ मुख्य संस्करण</strong></span>
+                    {% if user.is_staff %}
+                    <span>•</span>
+                    <a href="{% url 'dashboard:epaper_list' %}" class="text-red-500 hover:underline font-bold inline-flex items-center">
+                        <i class="fas fa-cog mr-1"></i> एडमिनबाट नयाँ PDF अपलोड गर्नुहोस्
+                    </a>
+                    {% endif %}
+                </div>
+                <div class="flex items-center space-x-2">
+                    {% if latest_epaper.pdf_file %}
+                    <a href="{{ latest_epaper.pdf_file.url }}" download class="inline-flex items-center space-x-1.5 bg-red-600 hover:bg-red-700 text-white text-xs font-semibold px-4 py-2 rounded-lg transition shadow-sm active:scale-95">
+                        <i class="fas fa-file-pdf"></i>
+                        <span>PDF डाउनलोड</span>
+                    </a>
+                    <a href="{{ latest_epaper.pdf_file.url }}" target="_blank" class="inline-flex items-center space-x-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold px-3 py-2 rounded-lg transition active:scale-95">
+                        <i class="fas fa-expand"></i>
+                        <span>फुल स्क्रिनमा पढ्नुहोस्</span>
+                    </a>
+                    {% else %}
+                    <a href="{% if user.is_staff %}{% url 'dashboard:epaper_list' %}{% else %}javascript:alert('आजको ई-कागज PDF फाइल छिट्टै अपलोड गरिँदैछ। कृपया केही समयपछि हेर्नुहोला!');{% endif %}" class="inline-flex items-center space-x-1.5 bg-red-600 hover:bg-red-700 text-white text-xs font-semibold px-4 py-2 rounded-lg transition shadow-sm active:scale-95">
+                        <i class="fas fa-file-pdf"></i>
+                        <span>{% if user.is_staff %}नयाँ PDF अपलोड गर्नुहोस्{% else %}PDF डाउनलोड{% endif %}</span>
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Page Thumbnails Grid -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                <!-- Page 1: Front Page (Uses actual uploaded cover image if available!) -->
+                <div class="group border border-gray-200 dark:border-slate-800 rounded-xl overflow-hidden hover:shadow-lg transition cursor-pointer bg-slate-50 dark:bg-slate-800/50 p-2 text-center">
+                    <div class="aspect-[3/4] bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-700 rounded-lg flex flex-col justify-between shadow-sm relative overflow-hidden group-hover:border-red-500 transition">
+                        {% if latest_epaper.cover_image %}
+                        <img src="{{ latest_epaper.cover_image.url }}" alt="Front Page Cover" class="w-full h-full object-cover">
+                        {% else %}
+                        <div class="p-2.5 flex flex-col justify-between h-full">
+                            <div class="border-b pb-1 text-[10px] font-bold text-red-600 text-left">पृष्ठ १ : मुख्य समाचार</div>
+                            <div class="space-y-1.5 py-3 text-left">
+                                <div class="h-2.5 bg-gray-300 dark:bg-slate-700 rounded w-full"></div>
+                                <div class="h-2 bg-gray-200 dark:bg-slate-800 rounded w-4/5"></div>
+                                <div class="h-10 bg-red-50 dark:bg-slate-800 rounded my-1 flex items-center justify-center text-[10px] text-red-600 font-semibold">
+                                    मुख्य तस्बिर
+                                </div>
+                                <div class="h-1.5 bg-gray-200 dark:bg-slate-800 rounded w-full"></div>
+                                <div class="h-1.5 bg-gray-200 dark:bg-slate-800 rounded w-2/3"></div>
+                            </div>
+                            <span class="text-[10px] font-medium text-slate-500">पहिलो पृष्ठ</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <p class="text-xs font-semibold text-slate-800 dark:text-slate-200 mt-2">पृष्ठ १ (Front Page)</p>
+                </div>
+
+                <!-- Page 2: Politics / Nation -->
+                <div class="group border border-gray-200 dark:border-slate-800 rounded-xl overflow-hidden hover:shadow-lg transition cursor-pointer bg-slate-50 dark:bg-slate-800/50 p-2 text-center">
+                    <div class="aspect-[3/4] bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-700 rounded-lg p-2.5 flex flex-col justify-between shadow-sm relative overflow-hidden group-hover:border-red-500 transition">
+                        <div class="border-b pb-1 text-[10px] font-bold text-slate-700 dark:text-slate-300 text-left">पृष्ठ २ : राष्ट्रिय सरोकार</div>
+                        <div class="space-y-1.5 py-3 text-left">
+                            <div class="h-2 bg-gray-300 dark:bg-slate-700 rounded w-full"></div>
+                            <div class="h-1.5 bg-gray-200 dark:bg-slate-800 rounded w-5/6"></div>
+                            <div class="h-1.5 bg-gray-200 dark:bg-slate-800 rounded w-4/6"></div>
+                            <div class="h-1.5 bg-gray-200 dark:bg-slate-800 rounded w-full"></div>
+                        </div>
+                        <span class="text-[10px] font-medium text-slate-500">राजनीति / देश</span>
+                    </div>
+                    <p class="text-xs font-semibold text-slate-800 dark:text-slate-200 mt-2">पृष्ठ २ (National)</p>
+                </div>
+
+                <!-- Page 3: Opinion / Editorial -->
+                <div class="group border border-gray-200 dark:border-slate-800 rounded-xl overflow-hidden hover:shadow-lg transition cursor-pointer bg-slate-50 dark:bg-slate-800/50 p-2 text-center">
+                    <div class="aspect-[3/4] bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-700 rounded-lg p-2.5 flex flex-col justify-between shadow-sm relative overflow-hidden group-hover:border-red-500 transition">
+                        <div class="border-b pb-1 text-[10px] font-bold text-slate-700 dark:text-slate-300 text-left">पृष्ठ ३ : विचार / सम्पादकीय</div>
+                        <div class="space-y-1.5 py-3 text-left">
+                            <div class="h-2 bg-gray-300 dark:bg-slate-700 rounded w-full"></div>
+                            <div class="h-1.5 bg-gray-200 dark:bg-slate-800 rounded w-full"></div>
+                            <div class="h-1.5 bg-gray-200 dark:bg-slate-800 rounded w-3/4"></div>
+                        </div>
+                        <span class="text-[10px] font-medium text-slate-500">विचार मञ्च</span>
+                    </div>
+                    <p class="text-xs font-semibold text-slate-800 dark:text-slate-200 mt-2">पृष्ठ ३ (Editorial)</p>
+                </div>
+
+                <!-- Page 4: Sports & Economy -->
+                <div class="group border border-gray-200 dark:border-slate-800 rounded-xl overflow-hidden hover:shadow-lg transition cursor-pointer bg-slate-50 dark:bg-slate-800/50 p-2 text-center">
+                    <div class="aspect-[3/4] bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-700 rounded-lg p-2.5 flex flex-col justify-between shadow-sm relative overflow-hidden group-hover:border-red-500 transition">
+                        <div class="border-b pb-1 text-[10px] font-bold text-slate-700 dark:text-slate-300 text-left">पृष्ठ ४ : खेलकुद र बजार</div>
+                        <div class="space-y-1.5 py-3 text-left">
+                            <div class="h-2 bg-gray-300 dark:bg-slate-700 rounded w-full"></div>
+                            <div class="h-8 bg-amber-50 dark:bg-slate-800 rounded my-1 flex items-center justify-center text-[10px] text-amber-600 font-semibold">
+                                खेल तस्बिर
+                            </div>
+                            <div class="h-1.5 bg-gray-200 dark:bg-slate-800 rounded w-full"></div>
+                        </div>
+                        <span class="text-[10px] font-medium text-slate-500">खेलकुद / अर्थ</span>
+                    </div>
+                    <p class="text-xs font-semibold text-slate-800 dark:text-slate-200 mt-2">पृष्ठ ४ (Sports & Market)</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Footer: Past Editions & Admin Direct Link -->
+        <div class="bg-gray-50 dark:bg-slate-950 px-6 py-3 border-t border-gray-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500 dark:text-slate-400">
+            <div>
+                <span>📅 अघिल्ला संस्करणहरू: </span>
+                {% if epaper_archive %}
+                    {% for past in epaper_archive %}
+                        {% if past.pdf_file %}
+                        <a href="{{ past.pdf_file.url }}" target="_blank" class="text-red-600 hover:underline font-semibold ml-1">
+                            {{ past.edition_date|date:"M d" }}
+                        </a>
+                        {% if not forloop.last %}<span class="text-gray-300 dark:text-slate-700">|</span>{% endif %}
+                        {% endif %}
+                    {% endfor %}
+                {% else %}
+                    <span class="text-gray-400 italic">पहिलो संस्करण उपलब्ध छ</span>
+                {% endif %}
+            </div>
+            <div class="flex items-center space-x-2">
+                {% if user.is_staff %}
+                <a href="{% url 'dashboard:epaper_list' %}" class="px-3 py-1 bg-red-50 dark:bg-red-950/40 text-red-600 border border-red-200 dark:border-red-800 hover:bg-red-100 rounded font-semibold text-xs transition">
+                    ⚙️ ई-कागज व्यवस्थापन (Dashboard)
+                </a>
+                {% endif %}
+                <button onclick="closeModal('epaper-modal')" class="px-3 py-1 bg-gray-200 dark:bg-slate-800 hover:bg-gray-300 dark:hover:bg-slate-700 rounded font-semibold text-slate-700 dark:text-slate-300 transition">
+                    बन्द गर्नुहोस्
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- 2. ♈ DAILY HOROSCOPE (आजको राशिफल) MODAL -->
+<div id="horoscope-modal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="relative w-full max-w-3xl bg-white dark:bg-slate-900 rounded-2xl shadow-2xl overflow-hidden border border-gray-200 dark:border-slate-800 my-8">
+        <!-- Header -->
+        <div class="flex items-center justify-between px-6 py-4 bg-gradient-to-r from-purple-900 via-indigo-900 to-slate-900 text-white">
+            <div class="flex items-center space-x-3">
+                <span class="text-2xl">🔮</span>
+                <div>
+                    <h3 class="font-bold text-base sm:text-lg">आजको राशिफल (Daily Horoscope)</h3>
+                    <p class="text-xs text-purple-200">दैनिक रूपमा बदलिने सामान्य राशिफल · मनोरञ्जनका लागि मात्र</p>
+                </div>
+            </div>
+            <button onclick="closeModal('horoscope-modal')" class="text-purple-200 hover:text-white p-1.5 rounded-lg hover:bg-white/10 transition">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+
+        <!-- Rashi Selector Grid -->
+        <div class="p-6">
+            <p class="text-xs text-gray-500 dark:text-slate-400 mb-4 font-medium">
+                <span id="horoscope-date"></span> · आफ्नो राशि छनोट गर्नुहोस्:
+            </p>
+            <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2.5 mb-6" id="rashi-buttons-container">
+                <!-- Rashi Buttons will be rendered by JS -->
+            </div>
+
+            <!-- Active Selected Rashi Detail Card -->
+            <div id="selected-rashi-card" class="bg-gradient-to-br from-purple-50 via-indigo-50/50 to-white dark:from-slate-800 dark:via-slate-800/80 dark:to-slate-900 p-5 rounded-2xl border border-purple-100 dark:border-slate-700 shadow-sm transition-all">
+                <div class="flex items-center justify-between border-b border-purple-100 dark:border-slate-700 pb-3 mb-3">
+                    <div class="flex items-center space-x-3">
+                        <span id="active-rashi-icon" class="text-3xl p-2 bg-purple-100 dark:bg-purple-900/60 rounded-xl">♈</span>
+                        <div>
+                            <h4 id="active-rashi-name" class="text-lg font-bold text-slate-900 dark:text-white">मेष (Aries)</h4>
+                            <p id="active-rashi-date" class="text-xs text-purple-600 dark:text-purple-400 font-medium">चू, चे, चो, ला, ली, लू, ले, लो, अ</p>
+                        </div>
+                    </div>
+                    <span class="text-xs bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300 font-bold px-2.5 py-1 rounded-full">
+                        आजको संकेत ⭐
+                    </span>
+                </div>
+
+                <p id="active-rashi-prediction" class="text-slate-700 dark:text-slate-300 text-sm leading-relaxed mb-4 font-normal">
+                    आज नयाँ कामको थालनी गर्ने अवसर मिल्नेछ। रोकिएका कार्यहरू सहजै सम्पन्न हुनेछन्। आर्थिक पक्ष बलियो रहनेछ भने पारिवारिक सुख मिल्नेछ।
+                </p>
+
+                <div class="grid grid-cols-3 gap-3 text-center text-xs">
+                    <div class="bg-white dark:bg-slate-900/80 p-2.5 rounded-lg border border-purple-100/60 dark:border-slate-700/60 shadow-sm">
+                        <span class="text-gray-400 block text-[10px]">शुभ रङ्ग</span>
+                        <span id="active-rashi-color" class="font-bold text-purple-700 dark:text-purple-300">रातो / पहेँलो</span>
+                    </div>
+                    <div class="bg-white dark:bg-slate-900/80 p-2.5 rounded-lg border border-purple-100/60 dark:border-slate-700/60 shadow-sm">
+                        <span class="text-gray-400 block text-[10px]">शुभ अङ्क</span>
+                        <span id="active-rashi-number" class="font-bold text-purple-700 dark:text-purple-300">१ र ९</span>
+                    </div>
+                    <div class="bg-white dark:bg-slate-900/80 p-2.5 rounded-lg border border-purple-100/60 dark:border-slate-700/60 shadow-sm">
+                        <span class="text-gray-400 block text-[10px]">अनुकूल दिशा</span>
+                        <span id="active-rashi-direction" class="font-bold text-purple-700 dark:text-purple-300">पूर्व</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-gray-50 dark:bg-slate-950 px-6 py-3 border-t border-gray-200 dark:border-slate-800 text-right">
+            <button onclick="closeModal('horoscope-modal')" class="px-4 py-1.5 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-semibold">बन्द गर्नुहोस्</button>
+        </div>
+    </div>
+</div>
+
+
+<!-- 3. 💰 GOLD & SILVER AND FOREX RATES MODAL -->
+<div id="rates-modal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="relative w-full max-w-3xl bg-white dark:bg-slate-900 rounded-2xl shadow-2xl overflow-hidden border border-gray-200 dark:border-slate-800 my-8">
+        <!-- Header -->
+        <div class="flex items-center justify-between px-6 py-4 bg-gradient-to-r from-amber-700 via-amber-800 to-slate-900 text-white">
+            <div class="flex items-center space-x-3">
+                <span class="text-2xl">💰</span>
+                <div>
+                    <h3 class="font-bold text-base sm:text-lg">सुनचाँदी र विदेशी मुद्रा विनिमय दर</h3>
+                    <p class="text-xs text-amber-200">आजको आधिकारिक बजार दर</p>
+                </div>
+            </div>
+            <button onclick="closeModal('rates-modal')" class="text-amber-200 hover:text-white p-1.5 rounded-lg hover:bg-white/10 transition">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+
+        <!-- Tabs: Gold / Forex / Converter -->
+        <div class="p-6" id="daily-rates-content" data-rates-url="{% url 'core:daily_market_data' %}">
+            <div class="flex border-b border-gray-200 dark:border-slate-800 mb-6 space-x-2">
+                <button onclick="switchRatesTab('tab-gold')" id="btn-tab-gold" class="rates-tab-btn pb-3 px-4 text-xs sm:text-sm font-bold border-b-2 border-amber-600 text-amber-600 dark:text-amber-400">
+                    🥇 सुन र चाँदी दर
+                </button>
+                <button onclick="switchRatesTab('tab-forex')" id="btn-tab-forex" class="rates-tab-btn pb-3 px-4 text-xs sm:text-sm font-bold text-gray-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">
+                    💱 विदेशी मुद्रा विनिमय
+                </button>
+                <button onclick="switchRatesTab('tab-converter')" id="btn-tab-converter" class="rates-tab-btn pb-3 px-4 text-xs sm:text-sm font-bold text-gray-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">
+                    🔢 मुद्रा क्यालकुलेटर
+                </button>
+            </div>
+
+            <!-- Tab 1: Gold & Silver -->
+            <div id="tab-gold" class="rates-tab-pane">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs sm:text-sm">
+                        <thead class="bg-gray-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 uppercase text-[11px]">
+                            <tr>
+                                <th class="p-3 rounded-l-lg">विवरण (Category)</th>
+                                <th class="p-3">प्रति १० ग्राम (Per 10g)</th>
+                                <th class="p-3 rounded-r-lg font-bold">प्रति तोला (Per Tola)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100 dark:divide-slate-800">
+                            <tr class="hover:bg-amber-50/50 dark:hover:bg-slate-800/50">
+                                <td class="p-3 font-semibold text-slate-800 dark:text-slate-200 flex items-center">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500 mr-2"></span>
+                                    छापावाल सुन (Fine Gold 24K)
+                                </td>
+                                <td class="p-3 text-slate-600 dark:text-slate-400 font-mono" data-gold-10g="gold">—</td>
+                                <td class="p-3 font-bold text-amber-600 dark:text-amber-400 font-mono" data-gold-tola="gold">—</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                                <td class="p-3 font-semibold text-slate-800 dark:text-slate-200 flex items-center">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-slate-400 mr-2"></span>
+                                    चाँदी (Silver)
+                                </td>
+                                <td class="p-3 text-slate-600 dark:text-slate-400 font-mono" data-gold-10g="silver">—</td>
+                                <td class="p-3 font-bold text-slate-700 dark:text-slate-300 font-mono" data-gold-tola="silver">—</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="text-[11px] text-gray-400 mt-4 italic">
+                    <span id="gold-rate-status" role="status">आधिकारिक दर लोड हुँदैछ…</span>
+                </p>
+            </div>
+
+            <!-- Tab 2: Forex -->
+            <div id="tab-forex" class="rates-tab-pane hidden">
+                <div class="overflow-x-auto max-h-72">
+                    <table class="w-full text-left text-xs sm:text-sm">
+                        <thead class="bg-gray-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 uppercase text-[11px] sticky top-0">
+                            <tr>
+                                <th class="p-3 rounded-l-lg">मुद्रा (Currency)</th>
+                                <th class="p-3">इकाई (Unit)</th>
+                                <th class="p-3">खरिद दर (Buying)</th>
+                                <th class="p-3 rounded-r-lg font-bold">बिक्री दर (Selling)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="forex-rate-rows" class="divide-y divide-gray-100 dark:divide-slate-800">
+                            <tr><td class="p-3 text-gray-500" colspan="4">NRB बाट दर लोड हुँदैछ…</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="text-[11px] text-gray-400 mt-4 italic flex items-center justify-between">
+                    <span id="forex-rate-status" role="status">नेपाल राष्ट्र बैंकको दर लोड हुँदैछ…</span>
+                    <a href="https://www.nrb.org.np/forex/" target="_blank" rel="noopener noreferrer" class="text-emerald-600 font-medium">NRB स्रोत ↗</a>
+                </p>
+            </div>
+
+            <!-- Tab 3: Currency Converter Calculator -->
+            <div id="tab-converter" class="rates-tab-pane hidden">
+                <div class="bg-gray-50 dark:bg-slate-800/60 p-5 rounded-xl border border-gray-200 dark:border-slate-700 space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 dark:text-slate-300 mb-1">रकम (Amount):</label>
+                            <input type="number" id="calc-amount" value="100" oninput="calculateCurrency()" 
+                                   class="w-full bg-white dark:bg-slate-900 border border-gray-300 dark:border-slate-700 rounded-lg p-2.5 text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-amber-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 dark:text-slate-300 mb-1">मुद्रा (Currency):</label>
+                            <select id="calc-currency" onchange="calculateCurrency()" class="w-full bg-white dark:bg-slate-900 border border-gray-300 dark:border-slate-700 rounded-lg p-2.5 text-sm font-semibold text-slate-900 dark:text-white focus:outline-none">
+                            </select>
+                        </div>
+                    </div>
+                    <div class="bg-amber-100/60 dark:bg-amber-950/40 p-4 rounded-xl border border-amber-200 dark:border-amber-800 text-center">
+                        <span class="text-xs text-amber-800 dark:text-amber-300 block mb-1">अनुमानित नेपाली रुपैयाँ (Approx. NPR):</span>
+                        <span id="calc-result" class="text-2xl font-black text-amber-700 dark:text-amber-400 font-mono">रु. —</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-gray-50 dark:bg-slate-950 px-6 py-3 border-t border-gray-200 dark:border-slate-800 text-right">
+            <button onclick="closeModal('rates-modal')" class="px-4 py-1.5 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-semibold">बन्द गर्नुहोस्</button>
+        </div>
+    </div>
+</div>
+
+
+<!-- 4. 📈 NEPSE MARKET SUMMARY MODAL -->
+<div id="nepse-modal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="relative w-full max-w-2xl bg-white dark:bg-slate-900 rounded-2xl shadow-2xl overflow-hidden border border-gray-200 dark:border-slate-800 my-8">
+        <!-- Header -->
+        <div class="flex items-center justify-between px-6 py-4 bg-gradient-to-r from-emerald-800 via-teal-900 to-slate-900 text-white">
+            <div class="flex items-center space-x-3">
+                <span class="text-2xl">📈</span>
+                <div>
+                    <h3 class="font-bold text-base sm:text-lg">नेप्से बजार सारांश (NEPSE Market Summary)</h3>
+                    <p class="text-xs text-emerald-200">नेपाल स्टक एक्सचेन्ज</p>
+                </div>
+            </div>
+            <button onclick="closeModal('nepse-modal')" class="text-emerald-200 hover:text-white p-1.5 rounded-lg hover:bg-white/10 transition">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+
+        <div class="p-6">
+            <div class="rounded-2xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/30 p-5">
+                <p class="font-bold text-emerald-900 dark:text-emerald-200">यस साइटमा नेप्सेको आधिकारिक दैनिक feed जोडिएको छैन।</p>
+                <p class="mt-2 text-sm text-emerald-800 dark:text-emerald-300">
+                    सही परिसूचक र कारोबार विवरण हेर्न नेपाल स्टक एक्सचेन्जको आधिकारिक वेबसाइट खोल्नुहोस्।
+                </p>
+                <a href="https://www.nepalstock.com/" target="_blank" rel="noopener noreferrer"
+                   class="mt-4 inline-flex items-center gap-2 rounded-lg bg-emerald-700 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-800">
+                    NEPSE आधिकारिक वेबसाइट <span aria-hidden="true">↗</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="bg-gray-50 dark:bg-slate-950 px-6 py-3 border-t border-gray-200 dark:border-slate-800 text-right">
+            <button onclick="closeModal('nepse-modal')" class="px-4 py-1.5 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-semibold">बन्द गर्नुहोस्</button>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     SCRIPTS FOR MODALS AND DATA
+═══════════════════════════════════════════════════════ -->
+<script>
+/* Modal Open / Close Helpers */
+function openModal(modalId) {
+    const modal = document.getElementById(modalId);
+    if (!modal) return;
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    document.body.style.overflow = 'hidden';
+    if (modalId === 'rates-modal') loadDailyRates();
+    if (modalId === 'horoscope-modal') initHoroscope();
+}
+
+function closeModal(modalId) {
+    const modal = document.getElementById(modalId);
+    if (!modal) return;
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+    document.body.style.overflow = '';
+}
+
+// Close on backdrop click & ESC key
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        ['epaper-modal', 'horoscope-modal', 'rates-modal', 'nepse-modal'].forEach(closeModal);
+    }
+});
+
+['epaper-modal', 'horoscope-modal', 'rates-modal', 'nepse-modal'].forEach(function(id) {
+    const el = document.getElementById(id);
+    if (el) {
+        el.addEventListener('click', function(e) {
+            if (e.target === el) closeModal(id);
+        });
+    }
+});
+
+/* Rates Tab Switcher */
+function switchRatesTab(tabId) {
+    document.querySelectorAll('.rates-tab-pane').forEach(el => el.classList.add('hidden'));
+    document.querySelectorAll('.rates-tab-btn').forEach(btn => {
+        btn.classList.remove('border-b-2', 'border-amber-600', 'text-amber-600', 'dark:text-amber-400');
+        btn.classList.add('text-gray-500', 'dark:text-slate-400');
+    });
+
+    const activePane = document.getElementById(tabId);
+    const activeBtn = document.getElementById('btn-' + tabId);
+    if (activePane) activePane.classList.remove('hidden');
+    if (activeBtn) {
+        activeBtn.classList.add('border-b-2', 'border-amber-600', 'text-amber-600', 'dark:text-amber-400');
+        activeBtn.classList.remove('text-gray-500', 'dark:text-slate-400');
+    }
+}
+
+/* Currency Calculator */
+function calculateCurrency() {
+    const amountInput = document.getElementById('calc-amount');
+    const currencySelect = document.getElementById('calc-currency');
+    const resEl = document.getElementById('calc-result');
+    if (!amountInput || !currencySelect || !resEl || currencySelect.options.length === 0) return;
+    const amount = parseFloat(amountInput.value) || 0;
+    const rate = parseFloat(currencySelect.value);
+    const result = amount * rate;
+    resEl.textContent = 'रु. ' + result.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+/* Horoscope Data & Dynamic Rendering */
+const RASHI_DATA = [
+    { name: 'मेष', eng: 'Aries', icon: '♈', letters: 'चू, चे, चो, ला, ली, लू, ले, लो, अ', pred: 'आज नयाँ कामको थालनी गर्ने अवसर मिल्नेछ। रोकिएका कार्यहरू सहजै सम्पन्न हुनेछन्। आर्थिक पक्ष बलियो रहनेछ भने पारिवारिक सुख मिल्नेछ।', color: 'रातो / पहेँलो', num: '१ र ९', dir: 'पूर्व' },
+    { name: 'वृष', eng: 'Taurus', icon: '♉', letters: 'ई, ऊ, ए, ओ, वा, वी, वू, वे, वो', pred: 'पारिवारिक सम्बन्ध सुदृढ हुनेछ। व्यापार तथा व्यवसायमा लाभ मिल्ने समय छ। महत्वपूर्ण निर्णय लिँदा अग्रजको सल्लाह लिनु उपयुक्त हुनेछ।', color: 'सेतो / गुलाबी', num: '२ र ७', dir: 'दक्षिण' },
+    { name: 'मिथुन', eng: 'Gemini', icon: '♊', letters: 'का, की, कू, घ, ङ, छ, के, को, हा', pred: 'बौद्धिक र रचनात्मक कार्यमा सफलता मिल्नेछ। साथीभाइको सहयोगले अधुरा योजना अगाडि बढ्नेछन्। खानपानमा ध्यान दिनुहोला।', color: 'हरियो', num: '३ र ६', dir: 'पश्चिम' },
+    { name: 'कर्कट', eng: 'Cancer', icon: '♋', letters: 'ही, हू, हे, हो, डा, डी, डू, डे, डो', pred: 'मनमा प्रसन्नता छाउनेछ। आम्दानीका नयाँ स्रोतहरू पहिचान हुनेछन्। सवारी साधन चलाउँदा विशेष सतर्कता अपनाउनुहोला।', color: 'दूधे सेतो', num: '२ र ४', dir: 'उत्तर' },
+    { name: 'सिंह', eng: 'Leo', icon: '♌', letters: 'मा, मी, मू, मे, मो, टा, टी, टू, टे', pred: 'समाजमा मानसम्मान र प्रतिष्ठा वृद्धि हुनेछ। नेतृत्वदायी भूमिका निर्वाह गर्ने अवसर मिल्नेछ। प्रतिस्पर्धीहरू पछि पर्नेछन्।', color: 'सुनौलो / सुन्तला', num: '१ र ५', dir: 'पूर्व' },
+    { name: 'कन्या', eng: 'Virgo', icon: '♍', letters: 'टो, पा, पी, पू, ष, ण, ठ, पे, पो', pred: 'लामो समयदेखि अड्किएका काम बन्नेछन्। अध्ययन-अध्यापनमा मन लाग्नेछ। अनावश्यक खर्च नियन्त्रण गर्नुपर्ने देखिन्छ।', color: 'गाढा हरियो', num: '५ र ८', dir: 'दक्षिण' },
+    { name: 'तुला', eng: 'Libra', icon: '♎', letters: 'रा, री, रू, रे, रो, ता, ती, तू, ते', pred: 'व्यापारिक यात्रा लाभदायक रहनेछ। मनोरञ्जन र कला क्षेत्रमा विशेष रुचि बढ्नेछ। प्रियजनसँग रमाइलो भेटघाट हुनेछ।', color: 'सेतो / निलो', num: '६ र २', dir: 'पश्चिम' },
+    { name: 'वृश्चिक', eng: 'Scorpio', icon: '♏', letters: 'तो, ना, नी, नू, ने, नो, या, यी, यू', pred: 'साहसी कार्यबाट धन आर्जन हुनेछ। विरोधीहरू परास्त हुनेछन्। स्वास्थ्यमा सामान्य सुधार आउनेछ, योजना गोप्य राख्नुहोला।', color: 'गाढा रातो', num: '९ र ३', dir: 'उत्तर' },
+    { name: 'धनु', eng: 'Sagittarius', icon: '♐', letters: 'ये, यो, भा, भी, भू, धा, फा, ढा, भे', pred: 'धार्मिक तथा सामाजिक कार्यमा सहभागी भइनेछ। गुरुजनको आशीर्वादले नयाँ मार्ग खुल्नेछ। वैदेशिक काममा प्रगति हुनेछ।', color: 'पहेँलो', num: '३ र १२', dir: 'पूर्व' },
+    { name: 'मकर', eng: 'Capricorn', icon: '♑', letters: 'भो, जा, जी, खी, खू, खे, खो, गा, गी', pred: 'कडा परिश्रमको उच्च प्रतिफल मिल्नेछ। कार्यक्षेत्रमा पदोन्नतिको सम्भावना छ। स्वास्थ्यमा मौसमी समस्या आउन सक्छ, सतर्क रहनुहोस्।', color: 'कालो / निलो', num: '८ र १०', dir: 'दक्षिण' },
+    { name: 'कुम्भ', eng: 'Aquarius', icon: '♒', letters: 'गू, गे, गो, सा, सी, सू, से, सो, दा', pred: 'नयाँ प्रविधिको प्रयोगबाट फाइदा हुनेछ। सामाजिक सञ्जाल र मित्रमण्डलीबाट सुखद समाचार सुन्न पाइनेछ। मन प्रफुल्लित रहनेछ।', color: 'आसमानी निलो', num: '११ र ८', dir: 'पश्चिम' },
+    { name: 'मीन', eng: 'Pisces', icon: '♓', letters: 'दी, दू, थ, झ, ञ, दे, दो, चा, ची', pred: 'आध्यात्मिक चिन्तनले मानसिक शान्ति दिनेछ। रोकिएको धन फिर्ता आउने योग छ। परोपकारी कार्यमा मन आकर्षित हुनेछ।', color: 'हल्का पहेँलो', num: '३ र ७', dir: 'उत्तर' }
+];
+
+function nepaliDateKey() {
+    const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'Asia/Kathmandu',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+    }).formatToParts(new Date()).reduce((dateParts, part) => {
+        if (part.type !== 'literal') dateParts[part.type] = part.value;
+        return dateParts;
+    }, {});
+    return `${parts.year}-${parts.month}-${parts.day}`;
+}
+
+function dailyPredictionOffset() {
+    const [year, month, day] = nepaliDateKey().split('-').map(Number);
+    const dayNumber = Math.floor(Date.UTC(year, month - 1, day) / 86400000);
+    return ((dayNumber % RASHI_DATA.length) + RASHI_DATA.length) % RASHI_DATA.length;
+}
+
+function selectRashi(index) {
+    const r = RASHI_DATA[index];
+    if (!r) return;
+    const prediction = RASHI_DATA[(index + dailyPredictionOffset()) % RASHI_DATA.length];
+
+    document.getElementById('active-rashi-icon').textContent = r.icon;
+    document.getElementById('active-rashi-name').textContent = `${r.name} (${r.eng})`;
+    document.getElementById('active-rashi-date').textContent = r.letters;
+    document.getElementById('active-rashi-prediction').textContent = prediction.pred;
+    document.getElementById('active-rashi-color').textContent = r.color;
+    document.getElementById('active-rashi-number').textContent = r.num;
+    document.getElementById('active-rashi-direction').textContent = r.dir;
+
+    document.querySelectorAll('.rashi-btn').forEach((btn, idx) => {
+        if (idx === index) {
+            btn.classList.add('bg-purple-600', 'text-white', 'border-purple-600', 'shadow');
+            btn.classList.remove('bg-white', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-300');
+        } else {
+            btn.classList.remove('bg-purple-600', 'text-white', 'border-purple-600', 'shadow');
+            btn.classList.add('bg-white', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-300');
+        }
+    });
+}
+
+function initHoroscope() {
+    const container = document.getElementById('rashi-buttons-container');
+    if (!container) return;
+    const today = nepaliDateKey();
+    if (container.dataset.date === today && container.childElementCount) return;
+    container.dataset.date = today;
+    container.innerHTML = '';
+    const horoscopeDate = document.getElementById('horoscope-date');
+    if (horoscopeDate) {
+        horoscopeDate.textContent = new Intl.DateTimeFormat('ne-NP', {
+            timeZone: 'Asia/Kathmandu',
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+        }).format(new Date());
+    }
+
+    RASHI_DATA.forEach((r, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `rashi-btn p-2 rounded-xl border border-gray-200 dark:border-slate-700 text-xs font-bold flex flex-col items-center justify-center transition active:scale-95 ${idx === 0 ? 'bg-purple-600 text-white border-purple-600 shadow' : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:border-purple-500'}`;
+        btn.innerHTML = `<span class="text-base">${r.icon}</span><span class="mt-0.5 text-[11px]">${r.name}</span>`;
+        btn.onclick = () => selectRashi(idx);
+        container.appendChild(btn);
+    });
+
+    selectRashi(0);
+}
+
+let dailyRatesRequest = null;
+
+function formatNpr(value) {
+    return 'रु. ' + Number(value).toLocaleString('en-IN', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+}
+
+function setTableMessage(tbody, message) {
+    if (!tbody) return;
+    tbody.replaceChildren();
+    const row = document.createElement('tr');
+    const cell = document.createElement('td');
+    cell.colSpan = 4;
+    cell.className = 'p-3 text-gray-500';
+    cell.textContent = message;
+    row.appendChild(cell);
+    tbody.appendChild(row);
+}
+
+function renderGoldRates(result) {
+    const status = document.getElementById('gold-rate-status');
+    if (!result || !result.available || !result.data) {
+        if (status) status.textContent = 'महासंघको दर अहिले प्राप्त भएन। कृपया केही बेरपछि पुनः प्रयास गर्नुहोस्।';
+        document.querySelectorAll('[data-gold-10g], [data-gold-tola]').forEach(cell => {
+            cell.textContent = 'उपलब्ध छैन';
+        });
+        return;
+    }
+
+    result.data.rows.forEach(row => {
+        const key = row.name.includes('चाँदी') ? 'silver' : 'gold';
+        document.querySelectorAll(`[data-gold-10g="${key}"]`).forEach(cell => {
+            cell.textContent = formatNpr(row.per_10g);
+        });
+        document.querySelectorAll(`[data-gold-tola="${key}"]`).forEach(cell => {
+            cell.textContent = formatNpr(row.per_tola);
+        });
+    });
+    if (status) {
+        const updatedDate = result.data.date
+            ? new Intl.DateTimeFormat('ne-NP', { timeZone: 'Asia/Kathmandu', dateStyle: 'medium' }).format(new Date(result.data.date))
+            : '';
+        status.textContent = `${result.data.source}${updatedDate ? ` · ${updatedDate}` : ''}${result.stale ? ' · पछिल्लो उपलब्ध दर' : ''}`;
+    }
+}
+
+function renderForexRates(result) {
+    const status = document.getElementById('forex-rate-status');
+    const tbody = document.getElementById('forex-rate-rows');
+    const select = document.getElementById('calc-currency');
+    if (!result || !result.available || !result.data) {
+        if (status) status.textContent = 'NRB को दर अहिले प्राप्त भएन। कृपया केही बेरपछि पुनः प्रयास गर्नुहोस्।';
+        setTableMessage(tbody, 'नेपाल राष्ट्र बैंकको दर उपलब्ध छैन।');
+        return;
+    }
+
+    const names = {
+        USD: 'अमेरिकी डलर',
+        EUR: 'युरो',
+        GBP: 'पाउन्ड स्टर्लिङ',
+        AUD: 'अस्ट्रेलियन डलर',
+        QAR: 'कतारी रियाल',
+        AED: 'युएई दिर्हाम',
+        INR: 'भारतीय रुपैयाँ'
+    };
+    tbody.replaceChildren();
+    select.replaceChildren();
+    result.data.currencies.forEach(currency => {
+        const row = document.createElement('tr');
+        if (currency.code === 'USD') row.className = 'bg-amber-50/30 dark:bg-amber-950/20 font-semibold';
+        const values = [
+            `${names[currency.code] || currency.name} (${currency.code})`,
+            currency.unit.toLocaleString('ne-NP'),
+            Number(currency.buy).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+            Number(currency.sell).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+        ];
+        values.forEach((value, index) => {
+            const cell = document.createElement('td');
+            cell.className = `p-3 ${index === 0 ? 'font-semibold' : 'font-mono'} ${index === 2 ? 'text-emerald-600 dark:text-emerald-400' : ''} ${index === 3 ? 'font-bold text-slate-900 dark:text-white' : ''}`;
+            cell.textContent = value;
+            row.appendChild(cell);
+        });
+        tbody.appendChild(row);
+
+        const option = document.createElement('option');
+        option.value = (Number(currency.sell) / currency.unit).toString();
+        option.textContent = `${names[currency.code] || currency.name} (${currency.code}, ${currency.unit} = रु. ${Number(currency.sell).toFixed(2)})`;
+        select.appendChild(option);
+    });
+    calculateCurrency();
+
+    if (status) {
+        status.textContent = `${result.data.source} · ${new Intl.DateTimeFormat('ne-NP', {
+            timeZone: 'Asia/Kathmandu',
+            dateStyle: 'medium'
+        }).format(new Date(`${result.data.date}T12:00:00`))}${result.stale ? ' · पछिल्लो उपलब्ध दर' : ''}`;
+    }
+}
+
+function loadDailyRates() {
+    if (dailyRatesRequest) return dailyRatesRequest;
+    const container = document.getElementById('daily-rates-content');
+    if (!container) return Promise.resolve();
+
+    dailyRatesRequest = fetch(container.dataset.ratesUrl, { headers: { Accept: 'application/json' } })
+        .then(response => {
+            if (!response.ok) throw new Error(`Daily rate request failed (${response.status})`);
+            return response.json();
+        })
+        .then(data => {
+            renderGoldRates(data.gold);
+            renderForexRates(data.forex);
+        })
+        .catch(error => {
+            console.error('Unable to load daily market rates:', error);
+            renderGoldRates(null);
+            renderForexRates(null);
+        })
+        .finally(() => {
+            dailyRatesRequest = null;
+        });
+    return dailyRatesRequest;
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    initHoroscope();
+});
+</script>

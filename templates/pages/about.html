@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block title %}About Us - {{ site_settings.site_name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto bg-white p-8 sm:p-12 rounded-2xl border border-gray-200 shadow-sm space-y-6">
+    <div class="border-b border-gray-100 pb-6">
+        <h1 class="text-3xl font-black text-slate-900 tracking-tight">About {{ site_settings.site_name|default:"Nepal News Daily" }}</h1>
+        <p class="text-sm font-semibold text-red-600 mt-1">{{ site_settings.tagline }}</p>
+    </div>
+
+    <div class="prose prose-slate max-w-none text-slate-700 text-sm sm:text-base leading-relaxed space-y-4">
+        <p>
+            Welcome to <strong>{{ site_settings.site_name }}</strong>, Nepal's premier independent digital news portal dedicated to delivering fast, accurate, unbiased, and comprehensive news coverage from every corner of the nation and across the globe.
+        </p>
+        
+        <h3 class="text-lg font-bold text-slate-900 border-l-4 border-red-600 pl-3">Our Editorial Mission</h3>
+        <p>
+            We adhere strictly to international journalism standards and ethical reporting guidelines. Our editorial team of investigative journalists, beat reporters, and columnists work round-the-clock to bring you verified updates on politics, economic markets, clean energy, technology, culture, and sports.
+        </p>
+
+        <h3 class="text-lg font-bold text-slate-900 border-l-4 border-red-600 pl-3">Core Pillars</h3>
+        <ul class="list-disc pl-5 space-y-2">
+            <li><strong>Accuracy & Verification:</strong> Every story undergoes rigorous fact-checking before publication.</li>
+            <li><strong>Editorial Independence:</strong> Free from political or commercial influence.</li>
+            <li><strong>Multimedia Innovation:</strong> High-definition photo galleries, video reports, and real-time interactive news.</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}

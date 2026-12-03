@@ -1,0 +1,335 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Dashboard Overview - News CMS{% endblock %}
+
+{% block dashboard_content %}
+<div class="space-y-8">
+    <!-- Header Title & Quick Actions -->
+    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-gray-200 shadow-sm">
+        <div>
+            <h1 class="text-2xl font-black text-slate-900 tracking-tight">
+                {% if is_author_only %}Author Desk & Byline Overview{% else %}CMS Overview & Editorial Analytics{% endif %}
+            </h1>
+            <p class="text-xs text-gray-500 mt-1">
+                {% if is_author_only %}
+                    Track your authored articles, review progress, and reader engagement
+                {% else %}
+                    Manage all news portal content, editorial workflow, media, and site configuration
+                {% endif %}
+            </p>
+        </div>
+        
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="{% url 'dashboard:news_add' %}" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-lg text-xs transition shadow-sm flex items-center">
+                <i class="fas fa-plus mr-1.5"></i> Add News
+            </a>
+            {% if not is_author_only %}
+            <a href="{% url 'dashboard:category_list' %}" class="bg-slate-900 hover:bg-slate-800 text-white font-bold py-2 px-4 rounded-lg text-xs transition shadow-sm flex items-center">
+                <i class="fas fa-folder-plus mr-1.5"></i> Categories
+            </a>
+            <a href="{% url 'dashboard:gallery_add' %}" class="bg-slate-800 hover:bg-slate-700 text-white font-bold py-2 px-4 rounded-lg text-xs transition shadow-sm flex items-center">
+                <i class="fas fa-camera mr-1.5"></i> Photo Gallery
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Analytics Stat Cards Grid -->
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+        <!-- Card 1: Total Articles -->
+        <a href="{% url 'dashboard:news_list' %}" class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm flex items-center space-x-4 hover:border-red-500 transition">
+            <div class="w-12 h-12 bg-red-50 text-red-600 rounded-xl flex items-center justify-center text-xl font-bold flex-shrink-0">
+                <i class="fas fa-newspaper"></i>
+            </div>
+            <div>
+                <span class="text-2xl font-black text-slate-900 leading-none block">{{ total_articles }}</span>
+                <span class="text-[11px] font-semibold text-gray-500 block mt-1">{% if is_author_only %}My Articles{% else %}Total Articles{% endif %}</span>
+            </div>
+        </a>
+
+        <!-- Card 2: Published Articles -->
+        <a href="{% url 'dashboard:news_list' %}?status=published" class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm flex items-center space-x-4 hover:border-emerald-500 transition">
+            <div class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center text-xl font-bold flex-shrink-0">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div>
+                <span class="text-2xl font-black text-emerald-600 leading-none block">{{ published_articles }}</span>
+                <span class="text-[11px] font-semibold text-gray-500 block mt-1">Published News</span>
+            </div>
+        </a>
+
+        <!-- Card 3: Pending Review -->
+        <a href="{% url 'dashboard:news_list' %}?status=pending_review" class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm flex items-center space-x-4 hover:border-blue-500 transition">
+            <div class="w-12 h-12 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center text-xl font-bold flex-shrink-0">
+                <i class="fas fa-hourglass-half"></i>
+            </div>
+            <div>
+                <span class="text-2xl font-black text-blue-600 leading-none block">{{ pending_review_count }}</span>
+                <span class="text-[11px] font-semibold text-gray-500 block mt-1">Pending Review</span>
+            </div>
+        </a>
+
+        <!-- Card 4: Changes Requested -->
+        <a href="{% url 'dashboard:news_list' %}?status=changes_requested" class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm flex items-center space-x-4 hover:border-amber-500 transition">
+            <div class="w-12 h-12 bg-amber-50 text-amber-600 rounded-xl flex items-center justify-center text-xl font-bold flex-shrink-0">
+                <i class="fas fa-edit"></i>
+            </div>
+            <div>
+                <span class="text-2xl font-black text-amber-600 leading-none block">{{ changes_requested_count }}</span>
+                <span class="text-[11px] font-semibold text-gray-500 block mt-1">Changes Requested</span>
+            </div>
+        </a>
+
+        <!-- Card 5: Approved Articles -->
+        <a href="{% url 'dashboard:news_list' %}?status=approved" class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm flex items-center space-x-4 hover:border-teal-500 transition">
+            <div class="w-12 h-12 bg-teal-50 text-teal-600 rounded-xl flex items-center justify-center text-xl font-bold flex-shrink-0">
+                <i class="fas fa-thumbs-up"></i>
+            </div>
+            <div>
+                <span class="text-2xl font-black text-teal-600 leading-none block">{{ approved_count }}</span>
+                <span class="text-[11px] font-semibold text-gray-500 block mt-1">Approved Articles</span>
+            </div>
+        </a>
+
+        <!-- Card 6: Drafts -->
+        <a href="{% url 'dashboard:news_list' %}?status=draft" class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm flex items-center space-x-4 hover:border-slate-500 transition">
+            <div class="w-12 h-12 bg-slate-100 text-slate-700 rounded-xl flex items-center justify-center text-xl font-bold flex-shrink-0">
+                <i class="fas fa-file-alt"></i>
+            </div>
+            <div>
+                <span class="text-2xl font-black text-slate-800 leading-none block">{{ draft_articles }}</span>
+                <span class="text-[11px] font-semibold text-gray-500 block mt-1">Saved Drafts</span>
+            </div>
+        </a>
+
+        {% if user_role == 'editor' or user_role == 'super_admin' %}
+        <a href="{% url 'dashboard:news_list' %}?status=scheduled" class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm flex items-center space-x-4 hover:border-violet-500 transition">
+            <div class="w-12 h-12 bg-violet-50 text-violet-600 rounded-xl flex items-center justify-center text-xl font-bold flex-shrink-0">
+                <i class="fas fa-calendar-check"></i>
+            </div>
+            <div>
+                <span class="text-2xl font-black text-violet-700 leading-none block">{{ scheduled_articles }}</span>
+                <span class="text-[11px] font-semibold text-gray-500 block mt-1">Scheduled Articles</span>
+            </div>
+        </a>
+        {% endif %}
+
+        <!-- Card 7: Total Views -->
+        <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm flex items-center space-x-4">
+            <div class="w-12 h-12 bg-purple-50 text-purple-600 rounded-xl flex items-center justify-center text-xl font-bold flex-shrink-0">
+                <i class="fas fa-eye"></i>
+            </div>
+            <div>
+                <span class="text-2xl font-black text-slate-900 leading-none block">{{ total_views }}</span>
+                <span class="text-[11px] font-semibold text-gray-500 block mt-1">{% if is_author_only %}Article Views{% else %}Total Readers Views{% endif %}</span>
+            </div>
+        </div>
+
+        {% if not is_author_only %}
+        <!-- Card 8: Categories -->
+        <a href="{% url 'dashboard:category_list' %}" class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm flex items-center space-x-4 hover:border-indigo-500 transition">
+            <div class="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center text-xl font-bold flex-shrink-0">
+                <i class="fas fa-folder"></i>
+            </div>
+            <div>
+                <span class="text-2xl font-black text-slate-900 leading-none block">{{ total_categories }}</span>
+                <span class="text-[11px] font-semibold text-gray-500 block mt-1">Active Categories</span>
+            </div>
+        </a>
+
+        <!-- Card 9: Authors -->
+        {% if user_role == 'super_admin' %}
+        <a href="{% url 'dashboard:author_list' %}" class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm flex items-center space-x-4 hover:border-purple-500 transition">
+            <div class="w-12 h-12 bg-purple-50 text-purple-600 rounded-xl flex items-center justify-center text-xl font-bold flex-shrink-0">
+                <i class="fas fa-users"></i>
+            </div>
+            <div>
+                <span class="text-2xl font-black text-slate-900 leading-none block">{{ total_authors }}</span>
+                <span class="text-[11px] font-semibold text-gray-500 block mt-1">Editorial Authors</span>
+            </div>
+        </a>
+        {% endif %}
+
+        <!-- Card 10: Comments -->
+        <a href="{% url 'dashboard:comments_list' %}" class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm flex items-center space-x-4 hover:border-rose-500 transition">
+            <div class="w-12 h-12 bg-rose-50 text-rose-600 rounded-xl flex items-center justify-center text-xl font-bold flex-shrink-0">
+                <i class="fas fa-comments"></i>
+            </div>
+            <div>
+                <span class="text-2xl font-black text-slate-900 leading-none block">{{ total_comments }}</span>
+                <span class="text-[11px] font-semibold text-gray-500 block mt-1">Reader Comments</span>
+            </div>
+        </a>
+
+        <!-- Card 11: Subscribers -->
+        <a href="{% url 'dashboard:subscribers_list' %}" class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm flex items-center space-x-4 hover:border-cyan-500 transition">
+            <div class="w-12 h-12 bg-cyan-50 text-cyan-600 rounded-xl flex items-center justify-center text-xl font-bold flex-shrink-0">
+                <i class="fas fa-envelope-open-text"></i>
+            </div>
+            <div>
+                <span class="text-2xl font-black text-slate-900 leading-none block">{{ total_subscribers }}</span>
+                <span class="text-[11px] font-semibold text-gray-500 block mt-1">Subscribers</span>
+            </div>
+        </a>
+        {% endif %}
+
+        <!-- Card: Trash / Recovery -->
+        <a href="{% url 'dashboard:news_list' %}?status=trash" class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm flex items-center space-x-4 hover:border-rose-400 transition">
+            <div class="w-12 h-12 bg-rose-50 text-rose-600 rounded-xl flex items-center justify-center text-xl font-bold flex-shrink-0">
+                <i class="fas fa-trash-alt"></i>
+            </div>
+            <div>
+                <span class="text-2xl font-black text-rose-700 leading-none block">{{ trash_count }}</span>
+                <span class="text-[11px] font-semibold text-gray-500 block mt-1">Trash / Recovery</span>
+            </div>
+        </a>
+    </div>
+
+    <!-- Privacy-safe aggregate article traffic -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-8 bg-white p-6 rounded-2xl border border-gray-200 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-3 mb-4">
+                <div>
+                    <h2 class="font-bold text-slate-900">Article page views</h2>
+                    <p class="text-[11px] text-gray-500">Daily totals for the last 7 days; no IP addresses or visitor cookies are stored.</p>
+                </div>
+                <span class="text-lg font-black text-indigo-700">{{ views_last_7_days }} <span class="text-xs font-semibold text-gray-500">views</span></span>
+            </div>
+            <div class="h-40 flex items-end gap-2 sm:gap-4">
+                {% for day in view_chart %}
+                <div class="flex-1 h-full flex flex-col items-center justify-end gap-2 min-w-0">
+                    <span class="text-[10px] font-semibold text-slate-700">{{ day.views }}</span>
+                    <div class="w-full max-w-12 bg-indigo-500 rounded-t-md" style="height: {{ day.bar_height }}%"></div>
+                    <span class="text-[10px] text-gray-500">{{ day.label }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="lg:col-span-4 bg-white p-6 rounded-2xl border border-gray-200 shadow-sm">
+            <h2 class="font-bold text-slate-900 border-b border-gray-100 pb-3 mb-3">Top articles this week</h2>
+            <ol class="space-y-3">
+                {% for article in top_articles %}
+                <li class="flex items-start justify-between gap-3 text-xs">
+                    <a href="{% url 'dashboard:news_edit' article.id %}" class="font-semibold text-slate-700 hover:text-red-600 line-clamp-2">{{ article.title }}</a>
+                    <span class="font-bold text-indigo-700 whitespace-nowrap">{{ article.recent_views|default:0 }}</span>
+                </li>
+                {% empty %}
+                <li class="text-xs text-gray-500">No page-view data yet.</li>
+                {% endfor %}
+            </ol>
+        </div>
+    </section>
+
+    <!-- Recent Activity Section -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <!-- Recent Articles Table (8 cols) -->
+        <div class="lg:col-span-8 bg-white p-6 rounded-2xl border border-gray-200 shadow-sm space-y-4">
+            <div class="flex items-center justify-between border-b border-gray-100 pb-3">
+                <h3 class="font-bold text-slate-900 text-base">
+                    {% if is_author_only %}My Recent Articles{% else %}Recently Added Articles{% endif %}
+                </h3>
+                <a href="{% url 'dashboard:news_list' %}" class="text-xs text-red-600 font-bold hover:underline">Manage All &rarr;</a>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs text-gray-700">
+                    <thead class="bg-gray-50 text-gray-500 uppercase font-bold text-[10px]">
+                        <tr>
+                            <th class="p-3">Article Title</th>
+                            <th class="p-3">Category</th>
+                            <th class="p-3">Status</th>
+                            <th class="p-3">Views</th>
+                            <th class="p-3 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        {% for art in recent_articles %}
+                        <tr class="hover:bg-gray-50">
+                            <td class="p-3 font-semibold text-slate-900 line-clamp-1 max-w-xs">
+                                <a href="{% url 'dashboard:news_edit' art.id %}" class="hover:text-red-600">{{ art.title }}</a>
+                            </td>
+                            <td class="p-3">
+                                <span class="bg-gray-100 px-2 py-0.5 rounded text-gray-800 font-medium">{{ art.category.name }}</span>
+                            </td>
+                            <td class="p-3">
+                                {% if art.status == 'published' %}
+                                <span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-bold text-[10px] uppercase">Published</span>
+                                {% elif art.status == 'pending_review' %}
+                                <span class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded font-bold text-[10px] uppercase">Pending Review</span>
+                                {% elif art.status == 'changes_requested' %}
+                                <span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-bold text-[10px] uppercase">Changes Requested</span>
+                                {% elif art.status == 'approved' %}
+                                <span class="bg-teal-100 text-teal-800 px-2 py-0.5 rounded font-bold text-[10px] uppercase">Approved</span>
+                                {% elif art.status == 'archived' %}
+                                <span class="bg-gray-200 text-gray-700 px-2 py-0.5 rounded font-bold text-[10px] uppercase">Archived</span>
+                                {% else %}
+                                <span class="bg-slate-200 text-slate-700 px-2 py-0.5 rounded font-bold text-[10px] uppercase">Draft</span>
+                                {% endif %}
+                            </td>
+                            <td class="p-3 font-medium">{{ art.views_count }}</td>
+                            <td class="p-3 text-right space-x-2">
+                                <a href="{% url 'dashboard:news_edit' art.id %}" class="text-blue-600 hover:text-blue-800 font-bold"><i class="fas fa-edit"></i> Edit</a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="p-6 text-center text-gray-400">No articles yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Right Side Panel (4 cols) -->
+        <div class="lg:col-span-4 space-y-6">
+            {% if not is_author_only %}
+            <!-- Recent Comments Widget -->
+            <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm">
+                <div class="flex items-center justify-between border-b border-gray-100 pb-3 mb-4">
+                    <h3 class="font-bold text-slate-900 text-sm">Recent Reader Comments</h3>
+                    <a href="{% url 'dashboard:comments_list' %}" class="text-xs text-red-600 font-bold">View All</a>
+                </div>
+
+                <div class="space-y-3">
+                    {% for c in recent_comments %}
+                    <div class="text-xs bg-gray-50 p-3 rounded-lg border border-gray-100 space-y-1">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-slate-900">{{ c.name }}</span>
+                            <span class="text-[10px] text-gray-400">{{ c.created_at|date:"M d" }}</span>
+                        </div>
+                        <p class="text-gray-600 line-clamp-2 italic">"{{ c.comment }}"</p>
+                    </div>
+                    {% empty %}
+                    <p class="text-xs text-gray-400 italic">No recent comments.</p>
+                    {% endfor %}
+                </div>
+            </div>
+            {% else %}
+            <!-- Author Editorial Guidance Panel -->
+            <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm space-y-3">
+                <h3 class="font-bold text-slate-900 text-sm border-b border-gray-100 pb-2">Editorial Workflow Guidelines</h3>
+                <ul class="text-xs text-gray-600 space-y-2">
+                    <li class="flex items-start space-x-2">
+                        <span class="text-slate-900 font-bold mt-0.5">•</span>
+                        <span><strong>Draft:</strong> Save work in progress that only you can see.</span>
+                    </li>
+                    <li class="flex items-start space-x-2">
+                        <span class="text-blue-600 font-bold mt-0.5">•</span>
+                        <span><strong>Submit for Review:</strong> Hand off your completed story to the editorial desk for fact-checking and approval.</span>
+                    </li>
+                    <li class="flex items-start space-x-2">
+                        <span class="text-amber-600 font-bold mt-0.5">•</span>
+                        <span><strong>Changes Requested:</strong> Review the editor's feedback notes, update your draft, and resubmit.</span>
+                    </li>
+                    <li class="flex items-start space-x-2">
+                        <span class="text-emerald-600 font-bold mt-0.5">•</span>
+                        <span><strong>Published:</strong> Stories live on the portal. Authors cannot delete published articles without editorial approval.</span>
+                    </li>
+                </ul>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

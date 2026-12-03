@@ -1,0 +1,42 @@
+{% if page_obj.has_other_pages %}
+<nav class="flex items-center justify-between border-t border-gray-200 px-4 py-3 sm:px-6 my-8" aria-label="Pagination">
+    <div class="hidden sm:block">
+        <p class="text-sm text-gray-700">
+            Showing
+            <span class="font-medium">{{ page_obj.start_index }}</span>
+            to
+            <span class="font-medium">{{ page_obj.end_index }}</span>
+            of
+            <span class="font-medium">{{ page_obj.paginator.count }}</span>
+            results
+        </p>
+    </div>
+    <div class="flex-1 flex justify-between sm:justify-end space-x-2">
+        {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if cat_id %}&category={{ cat_id }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}" class="relative inline-flex items-center px-4 py-2 text-sm font-medium rounded-md text-gray-700 bg-white border border-gray-300 hover:bg-gray-50 shadow-sm transition">
+            &larr; Previous
+        </a>
+        {% endif %}
+
+        <div class="hidden md:flex space-x-1">
+            {% for page in page_obj.paginator.page_range %}
+                {% if page_obj.number == page %}
+                <span class="relative inline-flex items-center px-4 py-2 text-sm font-semibold text-white bg-red-600 rounded-md shadow-sm">
+                    {{ page }}
+                </span>
+                {% elif page > page_obj.number|add:'-3' and page < page_obj.number|add:'3' %}
+                <a href="?page={{ page }}{% if query %}&q={{ query }}{% endif %}{% if cat_id %}&category={{ cat_id }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}" class="relative inline-flex items-center px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 hover:bg-gray-50 rounded-md transition">
+                    {{ page }}
+                </a>
+                {% endif %}
+            {% endfor %}
+        </div>
+
+        {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if cat_id %}&category={{ cat_id }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}" class="relative inline-flex items-center px-4 py-2 text-sm font-medium rounded-md text-gray-700 bg-white border border-gray-300 hover:bg-gray-50 shadow-sm transition">
+            Next &rarr;
+        </a>
+        {% endif %}
+    </div>
+</nav>
+{% endif %}

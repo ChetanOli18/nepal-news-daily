@@ -1,0 +1,36 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Audit Log - CMS Dashboard{% endblock %}
+
+{% block dashboard_content %}
+<section class="space-y-5">
+    <header class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+        <h1 class="text-2xl font-black text-slate-900">Dashboard Audit Log</h1>
+        <p class="mt-1 text-xs text-gray-500">Editorial and configuration actions. Passwords and secret values are never recorded here.</p>
+    </header>
+    <form method="get" class="flex gap-2 rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+        <input type="search" name="q" value="{{ query }}" placeholder="Filter by user or action" class="min-w-0 flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm">
+        <button class="rounded-lg bg-slate-900 px-4 py-2 text-sm font-bold text-white">Search</button>
+    </form>
+    <div class="overflow-x-auto rounded-2xl border border-gray-200 bg-white shadow-sm">
+        <table class="w-full text-left text-xs text-gray-700">
+            <thead class="bg-slate-900 text-[10px] font-bold uppercase text-white">
+                <tr><th class="p-3">Time</th><th class="p-3">User</th><th class="p-3">Action</th><th class="p-3">Details</th></tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+                {% for event in page_obj %}
+                <tr>
+                    <td class="whitespace-nowrap p-3">{{ event.created_at|date:"Y-m-d H:i:s" }}</td>
+                    <td class="p-3">{{ event.actor_username|default:"system" }}</td>
+                    <td class="p-3 font-semibold">{{ event.action }}</td>
+                    <td class="p-3">{{ event.summary }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" class="p-8 text-center text-gray-500">No matching audit events.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include 'includes/pagination.html' %}
+</section>
+{% endblock %}

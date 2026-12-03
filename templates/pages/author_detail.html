@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ author.name }} - Author Profile - {{ site_settings.site_name }}{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <!-- Author Header Card -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-gray-200 shadow-sm flex flex-col md:flex-row items-center md:items-start space-y-4 md:space-y-0 md:space-x-6 mb-8">
+        {% if author.profile_photo %}
+        <img src="{{ author.profile_photo.url }}" alt="{{ author.name }}" class="w-28 h-28 rounded-full object-cover shadow-md flex-shrink-0">
+        {% else %}
+        <div class="w-28 h-28 rounded-full bg-slate-900 text-white font-black text-3xl flex items-center justify-center shadow-md flex-shrink-0">
+            {{ author.name|slice:":1" }}
+        </div>
+        {% endif %}
+
+        <div class="flex-1 text-center md:text-left space-y-2">
+            <span class="text-xs font-bold bg-red-100 text-red-700 uppercase tracking-wider px-2.5 py-0.5 rounded">
+                {{ author.get_role_display }}
+            </span>
+            <h1 class="text-2xl sm:text-3xl font-black text-slate-900 leading-tight">
+                {{ author.name }}
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-600 max-w-2xl leading-relaxed">
+                {{ author.bio }}
+            </p>
+            
+            <div class="flex items-center justify-center md:justify-start space-x-3 text-sm text-gray-500 pt-2">
+                {% if author.facebook_url %}<a href="{{ author.facebook_url }}" target="_blank" class="hover:text-blue-600"><i class="fab fa-facebook"></i> Facebook</a>{% endif %}
+                {% if author.twitter_url %}<a href="{{ author.twitter_url }}" target="_blank" class="hover:text-sky-400"><i class="fab fa-twitter"></i> X</a>{% endif %}
+                {% if author.email %}<span class="text-xs">✉️ {{ author.email }}</span>{% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Author Articles -->
+    <h2 class="text-xl font-extrabold text-slate-900 uppercase tracking-tight border-b-2 border-red-600 pb-2 mb-6">
+        Articles Published by {{ author.name }}
+    </h2>
+
+    {% if page_obj %}
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for article in page_obj %}
+            {% include 'includes/news_card.html' with article=article %}
+        {% endfor %}
+    </div>
+
+    {% include 'includes/pagination.html' %}
+    {% else %}
+    <div class="bg-white rounded-xl p-12 text-center border border-gray-200 shadow-sm">
+        <h3 class="text-lg font-bold text-gray-800">No published articles yet</h3>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

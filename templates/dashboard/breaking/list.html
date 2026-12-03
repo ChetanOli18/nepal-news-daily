@@ -1,0 +1,93 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Manage Breaking News Ticker - CMS Dashboard{% endblock %}
+
+{% block dashboard_content %}
+<div class="space-y-6">
+    <div class="flex items-center justify-between bg-white p-6 rounded-2xl border border-gray-200 shadow-sm">
+        <div>
+            <h1 class="text-2xl font-black text-slate-900">Breaking News Ticker</h1>
+            <p class="text-xs text-gray-500 mt-1">Manage breaking news alerts displayed on top of the portal</p>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Add Breaking Item Form (4 cols) -->
+        <div class="lg:col-span-4 bg-white p-6 rounded-2xl border border-gray-200 shadow-sm space-y-4">
+            <h3 class="text-base font-bold text-slate-900 border-b border-gray-100 pb-2">Add Breaking Ticker Item</h3>
+            
+            <form action="{% url 'dashboard:breaking_list' %}" method="POST" class="space-y-4">
+                {% csrf_token %}
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Breaking Headline Text *</label>
+                    <input type="text" name="title" required placeholder="e.g. Government Announces New Tariff Policy..." class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-red-600">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Link to Article (Optional)</label>
+                    <select name="article" class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-xs">
+                        <option value="">-- No Article Link --</option>
+                        {% for art in articles %}
+                        <option value="{{ art.id }}">{{ art.title|truncatechars:45 }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Custom Link URL (Optional)</label>
+                    <input type="text" name="custom_link" placeholder="https://..." class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-red-600">
+                </div>
+
+                <button type="submit" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 rounded-lg text-xs transition shadow">
+                    Add Breaking Ticker
+                </button>
+            </form>
+        </div>
+
+        <!-- Breaking Items Table (8 cols) -->
+        <div class="lg:col-span-8 bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs text-gray-700">
+                    <thead class="bg-slate-900 text-white uppercase font-bold text-[10px]">
+                        <tr>
+                            <th class="p-3.5">Headline Text</th>
+                            <th class="p-3.5">Target Link</th>
+                            <th class="p-3.5">Active Status</th>
+                            <th class="p-3.5 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        {% for item in tickers %}
+                        <tr class="hover:bg-gray-50">
+                            <td class="p-3 font-bold text-slate-900 max-w-xs">{{ item.title }}</td>
+                            <td class="p-3 text-gray-500 font-mono text-[11px] truncate max-w-xs">{{ item.get_link }}</td>
+                            <td class="p-3">
+                                {% if item.is_active %}
+                                <span class="bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded text-[10px] uppercase">Active</span>
+                                {% else %}
+                                <span class="bg-gray-100 text-gray-500 font-bold px-2 py-0.5 rounded text-[10px] uppercase">Disabled</span>
+                                {% endif %}
+                            </td>
+                            <td class="p-3 text-right space-x-2">
+                                <form action="{% url 'dashboard:breaking_toggle' item.id %}" method="POST" class="inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="text-blue-600 font-bold hover:underline">Toggle Status</button>
+                                </form>
+                                <form action="{% url 'dashboard:breaking_delete' item.id %}" method="POST" class="inline" onsubmit="return confirm('Delete breaking item?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="text-red-600 font-bold hover:underline"><i class="fas fa-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="p-8 text-center text-gray-400">No breaking news tickers added yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,647 @@
+<header class="bg-white dark:bg-slate-900 shadow-sm sticky top-0 z-40 transition-all duration-300">
+    <!-- ═══════════════════════════════════════════════════════
+         TOP UTILITY BAR
+    ═══════════════════════════════════════════════════════ -->
+    <div class="bg-slate-950 text-slate-300 text-xs py-1.5 sm:py-2 border-b border-slate-800/80">
+        <div class="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8 flex items-center justify-between">
+            
+            <!-- Left: Date, Live Clock, Weather & NEPSE -->
+            <div class="flex items-center space-x-2 sm:space-x-3 overflow-x-auto no-scrollbar py-0.5">
+                <!-- Date Pill -->
+                <span class="flex items-center text-slate-300 font-medium shrink-0">
+                    <svg class="w-3.5 h-3.5 mr-1 text-red-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                    </svg>
+                    <span id="nepali-date-display" class="font-semibold text-slate-200">वि.सं. {{ current_nepali_date }}</span>
+                    <span class="hidden md:inline text-slate-500 ml-1 font-normal">
+                        (<span class="date-text">{{ current_date|date:"F j, Y" }}</span>)
+                    </span>
+                </span>
+
+                <span class="hidden sm:inline text-slate-700">|</span>
+
+                <!-- Live Nepal Clock (NPT) -->
+                <span class="hidden sm:flex items-center text-slate-400 font-mono text-[11px] bg-slate-900/90 px-2 py-0.5 rounded border border-slate-800 shrink-0">
+                    <svg class="w-3 h-3 mr-1 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="10" stroke-width="2"/>
+                        <path stroke-linecap="round" stroke-width="2" d="M12 6v6l4 2"/>
+                    </svg>
+                    <span id="nepali-live-clock">--:--:--</span>
+                    <span class="text-[9px] text-slate-500 ml-1">NPT</span>
+                </span>
+
+                <span class="hidden md:inline text-slate-700">|</span>
+
+                <!-- Weather Pill -->
+                <div class="hidden md:flex items-center space-x-1.5 text-slate-300 text-xs bg-slate-900/90 px-2 py-0.5 rounded-full border border-slate-800/80 hover:border-slate-700 transition shrink-0">
+                    <span class="text-amber-400 animate-pulse text-[11px]">☀️</span>
+                    <span class="font-semibold text-[11px]">२२°C</span>
+                    <span class="text-slate-500 text-[10px]">काठमाडौँ</span>
+                </div>
+
+                <span class="hidden lg:inline text-slate-700">|</span>
+
+                <!-- 📈 NEPSE Live Pill (Click opens NEPSE Modal) -->
+                <button type="button" onclick="openModal('nepse-modal')" title="नेप्से बजार सारांश हेर्नुहोस्"
+                        class="hidden lg:inline-flex items-center space-x-1.5 bg-emerald-950/70 hover:bg-emerald-900/80 text-emerald-300 hover:text-white border border-emerald-800/60 px-2.5 py-0.5 rounded-full transition active:scale-95 text-[11px] shrink-0 font-medium">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+                    <span>📈 नेप्से बजार</span>
+                </button>
+            </div>
+
+            <!-- Right: Horoscope, Rates, E-Paper, Dark Mode, Lang Toggle & Auth -->
+            <div class="flex items-center space-x-1.5 sm:space-x-2 text-slate-400 shrink-0">
+                <!-- 🔮 आजको राशिफल -->
+                <button type="button" onclick="openModal('horoscope-modal')" title="आजको राशिफल हेर्नुहोस्"
+                        class="inline-flex items-center space-x-1 text-slate-300 hover:text-purple-400 transition text-[11px] font-medium px-2 py-1 rounded bg-slate-900/80 hover:bg-purple-950/50 border border-slate-800 hover:border-purple-800 active:scale-95">
+                    <span>🔮</span>
+                    <span class="hidden sm:inline">राशिफल</span>
+                </button>
+
+                <!-- 💰 सुनचाँदी र विदेशी मुद्रा दर -->
+                <button type="button" onclick="openModal('rates-modal')" title="सुनचाँदी र विदेशी मुद्रा विनिमय दर"
+                        class="inline-flex items-center space-x-1 text-slate-300 hover:text-amber-400 transition text-[11px] font-medium px-2 py-1 rounded bg-slate-900/80 hover:bg-amber-950/50 border border-slate-800 hover:border-amber-800 active:scale-95">
+                    <span>💰</span>
+                    <span class="hidden md:inline">सुनचाँदी / मुद्रा</span>
+                </button>
+
+                <!-- 📰 ई-कागज Badge -->
+                <button type="button" onclick="openModal('epaper-modal')" title="डिजिटल ई-कागज पढ्नुहोस्"
+                        class="inline-flex items-center space-x-1 text-slate-300 hover:text-red-400 transition text-[11px] font-medium px-2 py-1 rounded bg-slate-900/80 hover:bg-red-950/50 border border-slate-800 hover:border-red-800 active:scale-95">
+                    <i class="far fa-newspaper text-red-500"></i>
+                    <span class="hidden sm:inline">ई-कागज</span>
+                </button>
+
+                <span class="hidden sm:inline text-slate-700">|</span>
+
+                <!-- 🌙/☀️ Dark Mode Toggle Button -->
+                <button id="theme-toggle-btn" onclick="toggleTheme()" title="Switch Light/Dark Mode"
+                        class="flex items-center space-x-1 bg-slate-900 hover:bg-slate-800 text-slate-200 text-xs px-2 py-1 rounded-full border border-slate-700 hover:border-slate-500 transition active:scale-90">
+                    <span id="theme-icon">🌙</span>
+                </button>
+
+                <!-- 🌐 EN / NE Language Toggle -->
+                <button id="lang-toggle-btn" onclick="toggleLanguage()" title="Switch Language / भाषा परिवर्तन"
+                    class="flex items-center space-x-1 bg-slate-800 hover:bg-red-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-full transition-all duration-200 border border-slate-700 hover:border-red-500 active:scale-95 shadow">
+                    <span id="lang-icon" class="text-xs">🌐</span>
+                    <span id="lang-label" class="tracking-wide">EN</span>
+                </button>
+
+                {% if user.is_authenticated %}
+                <span class="hidden sm:inline text-slate-700">|</span>
+                <div class="hidden sm:flex items-center space-x-2 text-xs">
+                    <span class="text-slate-400">Hi, {{ user.first_name|default:user.username }}</span>
+                    <a href="{% url 'accounts:logout' %}" class="text-red-400 hover:text-red-300 transition font-medium">Logout</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════
+         MAIN HEADER (LOGO & SEARCH)
+    ═══════════════════════════════════════════════════════ -->
+    <div class="relative overflow-hidden border-b border-gray-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-900"
+         style="{% if site_settings.header_cover %}background-image: url('{{ site_settings.header_cover.url }}'); background-size: cover; background-position: center; background-repeat: no-repeat;{% endif %}">
+
+        {% if site_settings.header_cover %}
+        <div class="absolute inset-0 bg-black/35 backdrop-blur-[1px]"></div>
+        {% endif %}
+
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 sm:py-4 flex items-center justify-between">
+            <!-- Logo -->
+            <a href="{% url 'core:home' %}" class="flex items-center space-x-3 group flex-shrink-0 transition-transform duration-200 hover:scale-[1.01]">
+                {% if site_settings.logo %}
+                <img src="{{ site_settings.logo.url }}" alt="{{ site_settings.site_name }}" class="h-12 sm:h-16 object-contain drop-shadow-md">
+                {% else %}
+                <div class="flex flex-col">
+                    <span class="text-2xl sm:text-3xl font-black tracking-tight {% if site_settings.header_cover %}text-white drop-shadow-lg{% else %}text-slate-900 dark:text-white{% endif %} leading-none group-hover:text-red-600 transition-colors duration-200">
+                        {{ site_settings.site_name|default:"Nepal News Daily" }}
+                    </span>
+                    <span class="text-xs {% if site_settings.header_cover %}text-white/85{% else %}text-slate-500 dark:text-slate-400{% endif %} font-medium tracking-wide mt-1">
+                        {{ site_settings.tagline|default:"Nepal's Premier Independent Digital News Portal" }}
+                    </span>
+                </div>
+                {% endif %}
+            </a>
+
+            <!-- Desktop Search Bar -->
+            <div class="hidden lg:flex items-center flex-1 max-w-lg mx-8">
+                <form action="{% url 'core:search' %}" method="GET" class="w-full relative group">
+                    <input type="text" name="q"
+                        placeholder="{% if current_lang == 'ne' %}समाचार, विषय, वा ट्याग खोज्नुहोस्...{% else %}Search news, topics, tags...{% endif %}"
+                        value="{{ query|default:'' }}"
+                        class="w-full bg-slate-50/90 dark:bg-slate-800/90 group-hover:bg-white dark:group-hover:bg-slate-800 focus:bg-white dark:focus:bg-slate-800 border border-gray-300 dark:border-slate-700 focus:border-red-600 focus:ring-2 focus:ring-red-500/20 rounded-full py-2.5 pl-5 pr-12 text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none transition-all duration-300 shadow-sm">
+                    <button type="submit" 
+                            class="absolute right-1.5 top-1/2 transform -translate-y-1/2 bg-red-600 hover:bg-red-700 active:scale-95 text-white rounded-full w-8 h-8 flex items-center justify-center transition-all duration-200 shadow-sm">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Mobile Buttons (Search + Animated Hamburger) -->
+            <div class="flex items-center space-x-2 lg:hidden">
+                <button onclick="document.getElementById('mobile-search-bar').classList.toggle('hidden')" 
+                        class="p-2 {% if site_settings.header_cover %}text-white{% else %}text-gray-600 dark:text-gray-300{% endif %} hover:text-red-500 active:scale-90 rounded-lg focus:outline-none transition">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                </button>
+                <button id="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Toggle Navigation Menu"
+                        class="p-2 {% if site_settings.header_cover %}text-white{% else %}text-slate-800 dark:text-white{% endif %} hover:text-red-600 active:scale-90 rounded-lg focus:outline-none transition">
+                    <div class="w-6 h-5 flex flex-col justify-between items-center relative hamburger-container">
+                        <span id="ham-line-1" class="w-full h-0.5 bg-current rounded-full transition-all duration-300 origin-center"></span>
+                        <span id="ham-line-2" class="w-full h-0.5 bg-current rounded-full transition-all duration-300"></span>
+                        <span id="ham-line-3" class="w-full h-0.5 bg-current rounded-full transition-all duration-300 origin-center"></span>
+                    </div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Search Bar Toggle -->
+    <div id="mobile-search-bar" class="hidden lg:hidden bg-slate-100 dark:bg-slate-800 p-3 border-b border-gray-200 dark:border-slate-700 transition-all duration-200">
+        <form action="{% url 'core:search' %}" method="GET" class="relative">
+            <input type="text" name="q" placeholder="समाचार खोज्नुहोस्..." value="{{ query|default:'' }}" 
+                   class="w-full bg-white dark:bg-slate-900 border border-gray-300 dark:border-slate-700 rounded-lg py-2.5 pl-4 pr-11 text-sm focus:outline-none focus:border-red-600 focus:ring-1 focus:ring-red-600 shadow-sm text-slate-800 dark:text-slate-100">
+            <button type="submit" class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-red-600 transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                </svg>
+            </button>
+        </form>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════
+         DESKTOP NAVIGATION BAR (ADJUSTED & NO TEXT CUTTING)
+    ═══════════════════════════════════════════════════════ -->
+    <nav class="hidden lg:block bg-slate-950 text-white font-medium border-t border-slate-800/80 shadow-md relative">
+        <div class="max-w-7xl mx-auto px-2 sm:px-4 lg:px-6 flex items-center justify-between">
+            
+            <!-- Left & Right Slider Wrap for Categories -->
+            <div class="relative flex items-center flex-1 min-w-0 pr-2">
+                <!-- Left Scroll Arrow -->
+                <button id="nav-scroll-left" onclick="scrollNavBar(-220)" aria-label="Scroll left"
+                        class="opacity-0 pointer-events-none absolute left-0 z-20 w-7 h-7 bg-slate-900/95 hover:bg-red-600 text-white rounded-full flex items-center justify-center shadow-xl border border-slate-700 hover:border-red-500 transition-all active:scale-90">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
+                </button>
+
+                <!-- Scrollable Categories Container (Full text, shrink-0, whitespace-nowrap) -->
+                <div id="nav-scroll-container" 
+                     class="flex items-center space-x-1 overflow-x-auto no-scrollbar scroll-smooth py-1.5 w-full">
+                    
+                    <!-- Home Link -->
+                    <a href="{% url 'core:home' %}" 
+                       class="nav-link shrink-0 whitespace-nowrap relative px-3 py-1.5 rounded-lg text-xs lg:text-sm font-medium transition-all duration-200 ease-out flex items-center space-x-1.5 select-none active:scale-95 group
+                       {% if request.path == '/' %}bg-red-600 text-white font-bold shadow-md shadow-red-900/40{% else %}text-slate-200 hover:text-white hover:bg-slate-800/90{% endif %}">
+                        <span class="group-hover:-translate-y-0.5 transition-transform duration-200">🏠</span>
+                        <span data-ne="गृहपृष्ठ" data-en="Home">गृहपृष्ठ</span>
+                        <span class="absolute bottom-0 left-2 right-2 h-0.5 bg-red-500 transform {% if request.path == '/' %}scale-x-100 bg-white{% else %}scale-x-0 group-hover:scale-x-100{% endif %} transition-transform duration-300 origin-center rounded-full pointer-events-none"></span>
+                    </a>
+
+                    <!-- Latest News -->
+                    <a href="{% url 'news:list' %}" 
+                       class="nav-link shrink-0 whitespace-nowrap relative px-3 py-1.5 rounded-lg text-xs lg:text-sm font-medium transition-all duration-200 ease-out flex items-center space-x-1 select-none active:scale-95 group
+                       {% if request.path == '/news/' %}bg-red-600 text-white font-bold shadow-md shadow-red-900/40{% else %}text-slate-200 hover:text-white hover:bg-slate-800/90{% endif %}">
+                        <span data-ne="ताजा समाचार" data-en="Latest News">ताजा समाचार</span>
+                        <span class="absolute bottom-0 left-2 right-2 h-0.5 bg-red-500 transform {% if request.path == '/news/' %}scale-x-100 bg-white{% else %}scale-x-0 group-hover:scale-x-100{% endif %} transition-transform duration-300 origin-center rounded-full pointer-events-none"></span>
+                    </a>
+
+                    <!-- Dynamic Categories (Never shrink, always full text) -->
+                    {% for cat in nav_categories %}
+                    <a href="{% url 'category_detail' cat.slug %}" 
+                       class="nav-link shrink-0 whitespace-nowrap relative px-2.5 py-1.5 rounded-lg text-xs lg:text-sm font-medium transition-all duration-200 ease-out select-none active:scale-95 group
+                       {% if cat.slug in request.path %}bg-red-600 text-white font-bold shadow-md shadow-red-900/40{% else %}text-slate-200 hover:text-white hover:bg-slate-800/90{% endif %}">
+                        <span>{{ cat.name }}</span>
+                        <span class="absolute bottom-0 left-2 right-2 h-0.5 bg-red-500 transform {% if cat.slug in request.path %}scale-x-100 bg-white{% else %}scale-x-0 group-hover:scale-x-100{% endif %} transition-transform duration-300 origin-center rounded-full pointer-events-none"></span>
+                    </a>
+                    {% endfor %}
+
+                    <!-- Photo Gallery -->
+                    <a href="{% url 'media_gallery:gallery_list' %}" 
+                       class="nav-link shrink-0 whitespace-nowrap relative px-2.5 py-1.5 rounded-lg text-xs lg:text-sm font-medium transition-all duration-200 ease-out select-none active:scale-95 group
+                       {% if '/gallery/' in request.path %}bg-red-600 text-white font-bold shadow-md shadow-red-900/40{% else %}text-slate-200 hover:text-white hover:bg-slate-800/90{% endif %}">
+                        <span data-ne="फोटो फिचर" data-en="Photo Gallery">फोटो फिचर</span>
+                        <span class="absolute bottom-0 left-2 right-2 h-0.5 bg-red-500 transform {% if '/gallery/' in request.path %}scale-x-100 bg-white{% else %}scale-x-0 group-hover:scale-x-100{% endif %} transition-transform duration-300 origin-center rounded-full pointer-events-none"></span>
+                    </a>
+
+                    <!-- Videos -->
+                    <a href="{% url 'media_gallery:video_list' %}" 
+                       class="nav-link shrink-0 whitespace-nowrap relative px-2.5 py-1.5 rounded-lg text-xs lg:text-sm font-medium transition-all duration-200 ease-out select-none active:scale-95 group
+                       {% if '/videos/' in request.path %}bg-red-600 text-white font-bold shadow-md shadow-red-900/40{% else %}text-slate-200 hover:text-white hover:bg-slate-800/90{% endif %}">
+                        <span data-ne="भिडियो" data-en="Videos">भिडियो</span>
+                        <span class="absolute bottom-0 left-2 right-2 h-0.5 bg-red-500 transform {% if '/videos/' in request.path %}scale-x-100 bg-white{% else %}scale-x-0 group-hover:scale-x-100{% endif %} transition-transform duration-300 origin-center rounded-full pointer-events-none"></span>
+                    </a>
+
+                    <!-- About Us -->
+                    <a href="{% url 'core:about' %}" 
+                       class="nav-link shrink-0 whitespace-nowrap relative px-2.5 py-1.5 rounded-lg text-xs lg:text-sm font-medium transition-all duration-200 ease-out select-none active:scale-95 group
+                       {% if request.path == '/about/' %}bg-red-600 text-white font-bold shadow-md shadow-red-900/40{% else %}text-slate-200 hover:text-white hover:bg-slate-800/90{% endif %}">
+                        <span data-ne="हाम्रो बारेमा" data-en="About Us">हाम्रो बारेमा</span>
+                        <span class="absolute bottom-0 left-2 right-2 h-0.5 bg-red-500 transform {% if request.path == '/about/' %}scale-x-100 bg-white{% else %}scale-x-0 group-hover:scale-x-100{% endif %} transition-transform duration-300 origin-center rounded-full pointer-events-none"></span>
+                    </a>
+                </div>
+
+                <!-- Right Scroll Arrow -->
+                <button id="nav-scroll-right" onclick="scrollNavBar(220)" aria-label="Scroll right"
+                        class="opacity-0 pointer-events-none absolute right-0 z-20 w-7 h-7 bg-slate-900/95 hover:bg-red-600 text-white rounded-full flex items-center justify-center shadow-xl border border-slate-700 hover:border-red-500 transition-all active:scale-90">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+                </button>
+            </div>
+
+            <!-- "थप / More" Dropdown & Contact Button -->
+            <div class="flex items-center space-x-2 text-xs font-semibold py-2 pl-2 border-l border-slate-800/90 flex-shrink-0">
+                <!-- Dropdown for All Categories -->
+                <div class="relative group" id="nav-more-dropdown-wrapper">
+                    <button type="button" 
+                            class="px-2.5 py-1.5 rounded-lg text-xs lg:text-sm font-medium text-slate-200 hover:text-white hover:bg-slate-800/90 flex items-center space-x-1 transition select-none active:scale-95">
+                        <span data-ne="थप" data-en="More">थप</span>
+                        <svg class="w-3 h-3 ml-0.5 group-hover:rotate-180 transition-transform duration-200 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </button>
+
+                    <!-- Dropdown Panel -->
+                    <div class="hidden group-hover:block absolute right-0 top-full pt-1 w-64 z-50">
+                        <div class="bg-slate-900 border border-slate-800 rounded-xl shadow-2xl p-3 backdrop-blur-md">
+                            <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider px-2 pb-2 border-b border-slate-800 flex items-center justify-between">
+                                <span data-ne="सबै विधा र खण्डहरू" data-en="All Categories">सबै विधा र खण्डहरू</span>
+                                <span class="text-[10px] text-red-400 font-normal">({{ nav_categories|length }} विधा)</span>
+                            </p>
+                            <div class="grid grid-cols-2 gap-1 pt-2 max-h-64 overflow-y-auto no-scrollbar">
+                                {% for cat in nav_categories %}
+                                <a href="{% url 'category_detail' cat.slug %}" 
+                                   class="px-2.5 py-1.5 text-xs text-slate-300 hover:text-white hover:bg-slate-800 rounded-md transition whitespace-nowrap overflow-hidden text-ellipsis block">
+                                    {{ cat.name }}
+                                </a>
+                                {% endfor %}
+                            </div>
+                            <div class="border-t border-slate-800 mt-2 pt-2 space-y-1">
+                                <a href="javascript:void(0)" onclick="openModal('horoscope-modal')" class="flex items-center space-x-2 px-2.5 py-1.5 text-xs text-purple-300 hover:text-white hover:bg-slate-800 rounded-md transition">
+                                    <span>🔮</span>
+                                    <span>आजको राशिफल</span>
+                                </a>
+                                <a href="javascript:void(0)" onclick="openModal('rates-modal')" class="flex items-center space-x-2 px-2.5 py-1.5 text-xs text-amber-300 hover:text-white hover:bg-slate-800 rounded-md transition">
+                                    <span>💰</span>
+                                    <span>सुनचाँदी र विनिमय दर</span>
+                                </a>
+                                <a href="javascript:void(0)" onclick="openModal('nepse-modal')" class="flex items-center space-x-2 px-2.5 py-1.5 text-xs text-emerald-300 hover:text-white hover:bg-slate-800 rounded-md transition">
+                                    <span>📈</span>
+                                    <span>नेप्से बजार सारांश</span>
+                                </a>
+                                <a href="{% url 'core:date_converter' %}" class="flex items-center space-x-2 px-2.5 py-1.5 text-xs text-cyan-300 hover:text-white hover:bg-slate-800 rounded-md transition">
+                                    <span>🗓️</span>
+                                    <span>नेपाली मिति रूपान्तरण</span>
+                                </a>
+                                <a href="{% url 'media_gallery:gallery_list' %}" class="flex items-center space-x-2 px-2.5 py-1.5 text-xs text-slate-300 hover:text-white hover:bg-slate-800 rounded-md transition">
+                                    <span>📸</span>
+                                    <span data-ne="फोटो फिचर" data-en="Photo Gallery">फोटो फिचर</span>
+                                </a>
+                                <a href="{% url 'media_gallery:video_list' %}" class="flex items-center space-x-2 px-2.5 py-1.5 text-xs text-slate-300 hover:text-white hover:bg-slate-800 rounded-md transition">
+                                    <span>🎥</span>
+                                    <span data-ne="भिडियो समाचार" data-en="Videos">भिडियो समाचार</span>
+                                </a>
+                                <a href="{% url 'authors_list' %}" class="flex items-center space-x-2 px-2.5 py-1.5 text-xs text-slate-300 hover:text-white hover:bg-slate-800 rounded-md transition">
+                                    <span>✍️</span>
+                                    <span data-ne="हाम्रा लेखकहरू" data-en="Authors">हाम्रा लेखकहरू</span>
+                                </a>
+                                <a href="{% url 'core:about' %}" class="flex items-center space-x-2 px-2.5 py-1.5 text-xs text-slate-300 hover:text-white hover:bg-slate-800 rounded-md transition">
+                                    <span>ℹ️</span>
+                                    <span data-ne="हाम्रो बारेमा" data-en="About Us">हाम्रो बारेमा</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contact CTA Button -->
+                <a href="{% url 'core:contact' %}" 
+                   class="nav-link relative overflow-hidden inline-flex items-center space-x-1 px-3 py-1.5 bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white rounded-lg shadow-sm hover:shadow-red-600/30 hover:-translate-y-0.5 active:translate-y-0 active:scale-95 transition-all duration-200 shrink-0">
+                    <i class="fas fa-paper-plane text-[11px] mr-1"></i>
+                    <span data-ne="सम्पर्क" data-en="Contact">सम्पर्क</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ═══════════════════════════════════════════════════════
+         MOBILE OFF-CANVAS / DRAWER MENU
+    ═══════════════════════════════════════════════════════ -->
+    <div id="mobile-menu" class="hidden lg:hidden bg-slate-950 text-white border-b border-slate-800 shadow-2xl transition-all duration-300">
+        <div class="px-4 py-3 space-y-1 max-h-[85vh] overflow-y-auto">
+            
+            <!-- Quick Feature Buttons on Mobile -->
+            <div class="grid grid-cols-2 gap-2 py-2 border-b border-slate-800/80 mb-2">
+                <button type="button" onclick="openModal('horoscope-modal'); toggleMobileMenu();" class="flex items-center justify-center space-x-1.5 bg-purple-950/60 border border-purple-800/60 text-purple-200 text-xs py-2 rounded-lg font-semibold active:scale-95">
+                    <span>🔮</span>
+                    <span>आजको राशिफल</span>
+                </button>
+                <button type="button" onclick="openModal('rates-modal'); toggleMobileMenu();" class="flex items-center justify-center space-x-1.5 bg-amber-950/60 border border-amber-800/60 text-amber-200 text-xs py-2 rounded-lg font-semibold active:scale-95">
+                    <span>💰</span>
+                    <span>सुनचाँदी/मुद्रा</span>
+                </button>
+                <button type="button" onclick="openModal('nepse-modal'); toggleMobileMenu();" class="flex items-center justify-center space-x-1.5 bg-emerald-950/60 border border-emerald-800/60 text-emerald-200 text-xs py-2 rounded-lg font-semibold active:scale-95">
+                    <span>📈</span>
+                    <span>नेप्से परिसूचक</span>
+                </button>
+                <button type="button" onclick="openModal('epaper-modal'); toggleMobileMenu();" class="flex items-center justify-center space-x-1.5 bg-red-950/60 border border-red-800/60 text-red-200 text-xs py-2 rounded-lg font-semibold active:scale-95">
+                    <i class="far fa-newspaper text-red-400"></i>
+                    <span>डिजिटल ई-कागज</span>
+                </button>
+                <a href="{% url 'core:date_converter' %}" class="col-span-2 flex items-center justify-center gap-2 rounded-lg border border-cyan-800/60 bg-cyan-950/50 py-2 text-xs font-semibold text-cyan-200 active:scale-95">
+                    <span>🗓️</span>
+                    <span>नेपाली मिति रूपान्तरण</span>
+                </a>
+            </div>
+
+            <a href="{% url 'core:home' %}" 
+               class="nav-link block px-3 py-2.5 rounded-lg text-base font-bold {% if request.path == '/' %}bg-red-600 text-white{% else %}text-slate-200 hover:bg-slate-800/80{% endif %} active:scale-98 transition">
+                🏠 <span data-ne="गृहपृष्ठ" data-en="Home">गृहपृष्ठ</span>
+            </a>
+            <a href="{% url 'news:list' %}" 
+               class="nav-link block px-3 py-2 rounded-lg text-base font-medium {% if request.path == '/news/' %}bg-red-600 text-white font-bold{% else %}text-slate-200 hover:bg-slate-800/80{% endif %} active:scale-98 transition">
+                <span data-ne="ताजा समाचार" data-en="Latest News">ताजा समाचार</span>
+            </a>
+            
+            <div class="py-1">
+                <p class="px-3 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Categories / विधा</p>
+            </div>
+
+            {% for cat in nav_categories %}
+            <a href="{% url 'category_detail' cat.slug %}" 
+               class="nav-link block px-3 py-2 rounded-lg text-base font-medium {% if cat.slug in request.path %}bg-red-600 text-white font-bold{% else %}text-slate-200 hover:bg-slate-800/80{% endif %} active:scale-98 transition">
+                {{ cat.name }}
+            </a>
+            {% endfor %}
+
+            <div class="border-t border-slate-800/80 pt-2 my-2 space-y-1">
+                <a href="{% url 'media_gallery:gallery_list' %}" class="nav-link block px-3 py-2 rounded-lg text-base font-medium text-slate-300 hover:bg-slate-800/80 active:scale-98 transition">
+                    📸 <span data-ne="फोटो फिचर" data-en="Photo Gallery">फोटो फिचर</span>
+                </a>
+                <a href="{% url 'media_gallery:video_list' %}" class="nav-link block px-3 py-2 rounded-lg text-base font-medium text-slate-300 hover:bg-slate-800/80 active:scale-98 transition">
+                    🎥 <span data-ne="भिडियो समाचार" data-en="Video News">भिडियो समाचार</span>
+                </a>
+                <a href="{% url 'authors_list' %}" class="nav-link block px-3 py-2 rounded-lg text-base font-medium text-slate-300 hover:bg-slate-800/80 active:scale-98 transition">
+                    ✍️ <span data-ne="हाम्रा लेखकहरू" data-en="Our Authors">हाम्रा लेखकहरू</span>
+                </a>
+                <a href="{% url 'core:about' %}" class="nav-link block px-3 py-2 rounded-lg text-base font-medium text-slate-300 hover:bg-slate-800/80 active:scale-98 transition">
+                    ℹ️ <span data-ne="हाम्रो बारेमा" data-en="About Us">हाम्रो बारेमा</span>
+                </a>
+                <a href="{% url 'core:contact' %}" class="nav-link block px-3 py-2 rounded-lg text-base font-medium text-slate-300 hover:bg-slate-800/80 active:scale-98 transition">
+                    ✉️ <span data-ne="सम्पर्क गर्नुहोस्" data-en="Contact Us">सम्पर्क गर्नुहोस्</span>
+                </a>
+            </div>
+
+            <!-- Mobile Dark Mode Toggle Button -->
+            <div class="pt-2 border-t border-slate-800">
+                <button type="button" onclick="toggleTheme()" class="w-full flex items-center justify-between px-3 py-2 bg-slate-900 rounded-lg text-sm font-semibold text-slate-300">
+                    <span>🌙/☀️ थिम परिवर्तन (Dark Mode)</span>
+                    <span id="mobile-theme-icon" class="text-base">🌙</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- ═══════════════════════════════════════════════════════
+     CSS STYLES FOR RIPPLE, SMOOTH SCROLL & HAMBURGER
+═══════════════════════════════════════════════════════ -->
+<style>
+/* Hide scrollbars for slick category sliding */
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+.no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+/* Click Ripple Animation */
+.nav-link {
+    position: relative;
+}
+.nav-ripple-wave {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.35);
+    transform: scale(0);
+    animation: nav-ripple-animation 0.5s linear;
+    pointer-events: none;
+}
+@keyframes nav-ripple-animation {
+    to {
+        transform: scale(4);
+        opacity: 0;
+    }
+}
+
+/* Hamburger active transformation */
+.hamburger-active #ham-line-1 {
+    transform: translateY(9px) rotate(45deg);
+}
+.hamburger-active #ham-line-2 {
+    opacity: 0;
+    transform: translateX(-10px);
+}
+.hamburger-active #ham-line-3 {
+    transform: translateY(-9px) rotate(-45deg);
+}
+</style>
+
+<!-- ═══════════════════════════════════════════════════════
+     SCRIPTS: NEPALI BS DATE, LIVE CLOCK, SLIDER & LANGUAGE
+═══════════════════════════════════════════════════════ -->
+<script>
+(function() {
+    'use strict';
+
+    /* 1. Mobile Menu Toggle with Animated Hamburger */
+    window.toggleMobileMenu = function() {
+        const menu = document.getElementById('mobile-menu');
+        const btn = document.getElementById('mobile-menu-btn');
+        if (!menu) return;
+        menu.classList.toggle('hidden');
+        if (btn) btn.classList.toggle('hamburger-active');
+    };
+
+    /* 2. Navigation Horizontal Scroll Controls (Arrows + Mousewheel) */
+    window.scrollNavBar = function(amount) {
+        const el = document.getElementById('nav-scroll-container');
+        if (el) {
+            el.scrollBy({ left: amount, behavior: 'smooth' });
+            setTimeout(updateNavScrollButtons, 350);
+        }
+    };
+
+    function updateNavScrollButtons() {
+        const el = document.getElementById('nav-scroll-container');
+        const leftBtn = document.getElementById('nav-scroll-left');
+        const rightBtn = document.getElementById('nav-scroll-right');
+        if (!el || !leftBtn || !rightBtn) return;
+
+        // If content fits completely, keep both hidden
+        if (el.scrollWidth <= el.clientWidth + 5) {
+            leftBtn.classList.add('opacity-0', 'pointer-events-none');
+            rightBtn.classList.add('opacity-0', 'pointer-events-none');
+            return;
+        }
+
+        // Show/hide Left button
+        if (el.scrollLeft > 15) {
+            leftBtn.classList.remove('opacity-0', 'pointer-events-none');
+        } else {
+            leftBtn.classList.add('opacity-0', 'pointer-events-none');
+        }
+
+        // Show/hide Right button
+        if (el.scrollLeft < el.scrollWidth - el.clientWidth - 15) {
+            rightBtn.classList.remove('opacity-0', 'pointer-events-none');
+        } else {
+            rightBtn.classList.add('opacity-0', 'pointer-events-none');
+        }
+    }
+
+    function initNavScroll() {
+        const container = document.getElementById('nav-scroll-container');
+        if (!container) return;
+
+        // Mousewheel horizontal scrolling
+        container.addEventListener('wheel', function(e) {
+            if (e.deltaY !== 0) {
+                e.preventDefault();
+                container.scrollLeft += e.deltaY;
+                updateNavScrollButtons();
+            }
+        }, { passive: false });
+
+        container.addEventListener('scroll', updateNavScrollButtons);
+        window.addEventListener('resize', updateNavScrollButtons);
+        setTimeout(updateNavScrollButtons, 200);
+    }
+
+    /* 3. Tactile Click Ripple Feedback on Navigation Items */
+    function attachRipple() {
+        document.querySelectorAll('.nav-link').forEach(function(el) {
+            el.addEventListener('click', function(e) {
+                const rect = el.getBoundingClientRect();
+                const circle = document.createElement('span');
+                const diameter = Math.max(rect.width, rect.height);
+                const radius = diameter / 2;
+
+                circle.style.width = circle.style.height = `${diameter}px`;
+                circle.style.left = `${e.clientX - rect.left - radius}px`;
+                circle.style.top = `${e.clientY - rect.top - radius}px`;
+                circle.classList.add('nav-ripple-wave');
+
+                const existing = el.querySelector('.nav-ripple-wave');
+                if (existing) existing.remove();
+
+                el.appendChild(circle);
+                setTimeout(function() {
+                    circle.remove();
+                }, 500);
+            });
+        });
+    }
+
+    /* 4. Live Nepal Clock (NPT: UTC + 5:45) */
+    function startLiveClock() {
+        const clockEl = document.getElementById('nepali-live-clock');
+        if (!clockEl) return;
+
+        function update() {
+            const now = new Date();
+            const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
+            const npt = new Date(utc + (3600000 * 5.75));
+            let h = npt.getHours();
+            const m = String(npt.getMinutes()).padStart(2, '0');
+            const s = String(npt.getSeconds()).padStart(2, '0');
+            const ampm = h >= 12 ? 'PM' : 'AM';
+            h = h % 12 || 12;
+            clockEl.textContent = `${String(h).padStart(2, '0')}:${m}:${s} ${ampm}`;
+        }
+
+        update();
+        setInterval(update, 1000);
+    }
+
+    /* 6. Dark / Light Theme Toggle */
+    window.toggleTheme = function() {
+        const isDark = document.documentElement.classList.contains('dark');
+        if (isDark) {
+            document.documentElement.classList.remove('dark');
+            localStorage.setItem('site_theme', 'light');
+            updateThemeIcons('light');
+        } else {
+            document.documentElement.classList.add('dark');
+            localStorage.setItem('site_theme', 'dark');
+            updateThemeIcons('dark');
+        }
+    };
+
+    function updateThemeIcons(theme) {
+        const icon = document.getElementById('theme-icon');
+        const mobileIcon = document.getElementById('mobile-theme-icon');
+        if (theme === 'dark') {
+            if (icon) icon.textContent = '☀️';
+            if (mobileIcon) mobileIcon.textContent = '☀️';
+        } else {
+            if (icon) icon.textContent = '🌙';
+            if (mobileIcon) mobileIcon.textContent = '🌙';
+        }
+    }
+
+    /* 7. Bilingual Toggle (EN <-> NE) */
+    function getCurrentLang() {
+        return localStorage.getItem('site_lang') || 'ne';
+    }
+
+    function applyLang(lang) {
+        const btn = document.getElementById('lang-label');
+        const icon = document.getElementById('lang-icon');
+        const searches = document.querySelectorAll('input[name="q"]');
+
+        if (btn) btn.textContent = lang === 'ne' ? 'NE' : 'EN';
+        if (icon) icon.textContent = lang === 'ne' ? '🇳🇵' : '🌐';
+
+        searches.forEach(function(el) {
+            el.placeholder = lang === 'ne'
+                ? 'समाचार, विषय, वा ट्याग खोज्नुहोस्...'
+                : 'Search news, topics, tags...';
+        });
+
+        // Toggle text on elements with data-en and data-ne
+        document.querySelectorAll('[data-en]').forEach(function(el) {
+            const val = lang === 'en' ? el.getAttribute('data-en') : el.getAttribute('data-ne');
+            if (val) el.textContent = val;
+        });
+
+        if (lang === 'ne') {
+            document.documentElement.classList.add('lang-ne');
+            document.documentElement.classList.remove('lang-en');
+        } else {
+            document.documentElement.classList.add('lang-en');
+            document.documentElement.classList.remove('lang-ne');
+        }
+
+        localStorage.setItem('site_lang', lang);
+    }
+
+    window.toggleLanguage = function() {
+        const current = getCurrentLang();
+        const next = current === 'ne' ? 'en' : 'ne';
+        applyLang(next);
+    };
+
+    /* Initialize on DOM Ready */
+    document.addEventListener('DOMContentLoaded', function() {
+        startLiveClock();
+        attachRipple();
+        initNavScroll();
+        applyLang(getCurrentLang());
+        updateThemeIcons(document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+    });
+})();
+</script>

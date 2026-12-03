@@ -1,0 +1,50 @@
+{% if breaking_news_list %}
+<!-- Breaking News Ticker -->
+<div class="bg-red-700 text-white text-xs sm:text-sm font-medium border-b border-red-800 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center h-10 overflow-hidden">
+        <div class="flex items-center space-x-2 bg-red-900 px-3 py-1 rounded font-bold uppercase tracking-wider text-xs whitespace-nowrap shadow-inner animate-pulse mr-3 shrink-0">
+            <span class="w-2 h-2 rounded-full bg-white animate-ping"></span>
+            <span>Breaking News</span>
+        </div>
+        <div class="overflow-hidden relative flex-1">
+            <div class="whitespace-nowrap animate-marquee flex items-center space-x-8">
+                {% for item in breaking_news_list %}
+                <a href="{{ item.get_link }}" class="hover:underline flex items-center text-red-50 hover:text-white transition shrink-0">
+                    <span class="mr-2">🔥</span>
+                    <span>{{ item.title }}</span>
+                </a>
+                <span class="text-red-400">|</span>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Trending Topics / Hot Tags Strip -->
+<div class="bg-slate-100 dark:bg-slate-900/90 border-b border-gray-200 dark:border-slate-800 py-1.5 px-3 sm:px-4 text-xs transition-colors duration-200">
+    <div class="max-w-7xl mx-auto flex items-center justify-between overflow-x-auto no-scrollbar space-x-3">
+        <div class="flex items-center space-x-2 shrink-0">
+            <span class="inline-flex items-center space-x-1 text-red-600 dark:text-red-400 font-bold uppercase text-[11px] tracking-wide">
+                <span class="animate-pulse">🔥</span>
+                <span data-ne="ट्रेन्डिङ:" data-en="Trending:">ट्रेन्डिङ:</span>
+            </span>
+        </div>
+        
+        <!-- Trending Tags Pills -->
+        <div class="flex items-center space-x-1.5 sm:space-x-2 overflow-x-auto no-scrollbar py-0.5">
+            <a href="{% url 'core:search' %}?q=बजेट" class="shrink-0 bg-white dark:bg-slate-800 hover:bg-red-600 hover:text-white text-slate-700 dark:text-slate-300 px-2.5 py-0.5 rounded-full border border-gray-200 dark:border-slate-700 text-[11px] font-medium transition shadow-xs active:scale-95">#बजेट२०८३</a>
+            <a href="{% url 'core:search' %}?q=राजनीति" class="shrink-0 bg-white dark:bg-slate-800 hover:bg-red-600 hover:text-white text-slate-700 dark:text-slate-300 px-2.5 py-0.5 rounded-full border border-gray-200 dark:border-slate-700 text-[11px] font-medium transition shadow-xs active:scale-95">#राजनीति</a>
+            <a href="{% url 'core:search' %}?q=निर्वाचन" class="shrink-0 bg-white dark:bg-slate-800 hover:bg-red-600 hover:text-white text-slate-700 dark:text-slate-300 px-2.5 py-0.5 rounded-full border border-gray-200 dark:border-slate-700 text-[11px] font-medium transition shadow-xs active:scale-95">#निर्वाचन</a>
+            <a href="{% url 'core:search' %}?q=अर्थतन्त्र" class="shrink-0 bg-white dark:bg-slate-800 hover:bg-red-600 hover:text-white text-slate-700 dark:text-slate-300 px-2.5 py-0.5 rounded-full border border-gray-200 dark:border-slate-700 text-[11px] font-medium transition shadow-xs active:scale-95">#अर्थतन्त्र</a>
+            <a href="{% url 'core:search' %}?q=खेलकुद" class="shrink-0 bg-white dark:bg-slate-800 hover:bg-red-600 hover:text-white text-slate-700 dark:text-slate-300 px-2.5 py-0.5 rounded-full border border-gray-200 dark:border-slate-700 text-[11px] font-medium transition shadow-xs active:scale-95">#खेलकुद</a>
+            <a href="{% url 'core:search' %}?q=प्रविधि" class="shrink-0 bg-white dark:bg-slate-800 hover:bg-red-600 hover:text-white text-slate-700 dark:text-slate-300 px-2.5 py-0.5 rounded-full border border-gray-200 dark:border-slate-700 text-[11px] font-medium transition shadow-xs active:scale-95">#प्रविधि</a>
+            <a href="{% url 'core:search' %}?q=पर्यटन" class="shrink-0 bg-white dark:bg-slate-800 hover:bg-red-600 hover:text-white text-slate-700 dark:text-slate-300 px-2.5 py-0.5 rounded-full border border-gray-200 dark:border-slate-700 text-[11px] font-medium transition shadow-xs active:scale-95">#पर्यटन</a>
+        </div>
+
+        <div class="hidden lg:flex items-center space-x-2 text-[11px] text-gray-500 dark:text-slate-400 shrink-0">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span>डिजिटल न्युज पोर्टल</span>
+        </div>
+    </div>
+</div>

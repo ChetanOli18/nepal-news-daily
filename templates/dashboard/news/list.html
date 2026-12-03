@@ -1,0 +1,228 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Manage News Articles - CMS Dashboard{% endblock %}
+
+{% block dashboard_content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-gray-200 shadow-sm">
+        <div>
+            <h1 class="text-2xl font-black text-slate-900">
+                {% if status_filter == 'trash' %}Trash & Deleted Articles{% else %}Manage News Articles{% endif %}
+            </h1>
+            <p class="text-xs text-gray-500 mt-1">
+                {% if is_author_only %}
+                    View, draft, and submit your news stories for editorial review
+                {% else %}
+                    Review, approve, publish, edit, or recover news articles across all beats
+                {% endif %}
+            </p>
+        </div>
+        <div class="flex items-center space-x-2">
+            {% if status_filter == 'trash' %}
+            <a href="{% url 'dashboard:news_list' %}" class="bg-slate-800 hover:bg-slate-700 text-white font-bold py-2.5 px-4 rounded-lg text-xs transition shadow flex items-center">
+                &larr; Back to Active News
+            </a>
+            {% else %}
+            <a href="{% url 'dashboard:news_add' %}" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 px-4 rounded-lg text-xs transition shadow flex items-center">
+                <i class="fas fa-plus mr-1.5"></i> Add New Article
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Status Tabs / Filter Pills -->
+    <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+        <a href="{% url 'dashboard:news_list' %}" class="px-3 py-1.5 rounded-lg border transition {% if not status_filter %}bg-slate-900 text-white border-slate-900{% else %}bg-white text-slate-700 border-gray-200 hover:bg-gray-50{% endif %}">
+            All <span class="ml-1 text-[10px] opacity-80">({{ counts.all }})</span>
+        </a>
+        <a href="{% url 'dashboard:news_list' %}?status=published" class="px-3 py-1.5 rounded-lg border transition {% if status_filter == 'published' %}bg-emerald-600 text-white border-emerald-600{% else %}bg-white text-slate-700 border-gray-200 hover:bg-gray-50{% endif %}">
+            Published <span class="ml-1 text-[10px] opacity-80">({{ counts.published }})</span>
+        </a>
+        <a href="{% url 'dashboard:news_list' %}?status=pending_review" class="px-3 py-1.5 rounded-lg border transition {% if status_filter == 'pending_review' %}bg-blue-600 text-white border-blue-600{% else %}bg-white text-slate-700 border-gray-200 hover:bg-gray-50{% endif %}">
+            Pending Review <span class="ml-1 text-[10px] opacity-80">({{ counts.pending_review }})</span>
+        </a>
+        <a href="{% url 'dashboard:news_list' %}?status=changes_requested" class="px-3 py-1.5 rounded-lg border transition {% if status_filter == 'changes_requested' %}bg-amber-500 text-white border-amber-500{% else %}bg-white text-slate-700 border-gray-200 hover:bg-gray-50{% endif %}">
+            Changes Requested <span class="ml-1 text-[10px] opacity-80">({{ counts.changes_requested }})</span>
+        </a>
+        <a href="{% url 'dashboard:news_list' %}?status=approved" class="px-3 py-1.5 rounded-lg border transition {% if status_filter == 'approved' %}bg-teal-600 text-white border-teal-600{% else %}bg-white text-slate-700 border-gray-200 hover:bg-gray-50{% endif %}">
+            Approved <span class="ml-1 text-[10px] opacity-80">({{ counts.approved }})</span>
+        </a>
+        {% if user_role == 'editor' or user_role == 'super_admin' %}
+        <a href="{% url 'dashboard:news_list' %}?status=scheduled" class="px-3 py-1.5 rounded-lg border transition {% if status_filter == 'scheduled' %}bg-violet-600 text-white border-violet-600{% else %}bg-white text-slate-700 border-gray-200 hover:bg-gray-50{% endif %}">
+            Scheduled <span class="ml-1 text-[10px] opacity-80">({{ counts.scheduled }})</span>
+        </a>
+        {% endif %}
+        <a href="{% url 'dashboard:news_list' %}?status=draft" class="px-3 py-1.5 rounded-lg border transition {% if status_filter == 'draft' %}bg-slate-700 text-white border-slate-700{% else %}bg-white text-slate-700 border-gray-200 hover:bg-gray-50{% endif %}">
+            Draft <span class="ml-1 text-[10px] opacity-80">({{ counts.draft }})</span>
+        </a>
+        <a href="{% url 'dashboard:news_list' %}?status=archived" class="px-3 py-1.5 rounded-lg border transition {% if status_filter == 'archived' %}bg-gray-600 text-white border-gray-600{% else %}bg-white text-slate-700 border-gray-200 hover:bg-gray-50{% endif %}">
+            Archived <span class="ml-1 text-[10px] opacity-80">({{ counts.archived }})</span>
+        </a>
+        <a href="{% url 'dashboard:news_list' %}?status=trash" class="px-3 py-1.5 rounded-lg border transition ml-auto {% if status_filter == 'trash' %}bg-rose-700 text-white border-rose-700{% else %}bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100{% endif %}">
+            <i class="fas fa-trash-alt mr-1"></i> Trash <span class="ml-1 text-[10px] opacity-80">({{ counts.trash }})</span>
+        </a>
+    </div>
+
+    <!-- Filters & Search Bar -->
+    <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+        <form method="GET" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            {% if status_filter %}
+            <input type="hidden" name="status" value="{{ status_filter }}">
+            {% endif %}
+            <div class="sm:col-span-2">
+                <input type="text" name="q" value="{{ query }}" placeholder="Search title or summary..." class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-red-600">
+            </div>
+            <div>
+                <select name="category" class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-red-600">
+                    <option value="">All Categories</option>
+                    {% for c in categories %}
+                    <option value="{{ c.id }}" {% if cat_id == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="flex space-x-2">
+                <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2 rounded-lg text-xs transition">
+                    Apply Filters
+                </button>
+                <a href="{% url 'dashboard:news_list' %}" class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold px-3 py-2 rounded-lg text-xs flex items-center">
+                    Reset
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Articles Table -->
+    <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs text-gray-700">
+                <thead class="bg-slate-900 text-white uppercase font-bold text-[10px]">
+                    <tr>
+                        <th class="p-3.5">Thumbnail</th>
+                        <th class="p-3.5">Article Title</th>
+                        <th class="p-3.5">Category</th>
+                        <th class="p-3.5">Author</th>
+                        <th class="p-3.5">Workflow Status</th>
+                        <th class="p-3.5">Views</th>
+                        <th class="p-3.5">Date</th>
+                        <th class="p-3.5 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    {% for art in page_obj %}
+                    <tr class="hover:bg-gray-50 {% if art.is_deleted %}bg-rose-50/40{% endif %}">
+                        <td class="p-3">
+                            <div class="w-14 h-10 bg-gray-100 rounded overflow-hidden flex-shrink-0">
+                                {% if art.featured_image %}
+                                <img src="{{ art.featured_image.url }}" alt="" class="w-full h-full object-cover">
+                                {% else %}
+                                <div class="w-full h-full bg-slate-200 flex items-center justify-center text-slate-400">
+                                    <i class="fas fa-image"></i>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </td>
+                        <td class="p-3 max-w-xs">
+                            <div class="space-y-1">
+                                {% if not art.is_deleted %}
+                                <a href="{% url 'dashboard:news_edit' art.id %}" class="font-bold text-slate-900 hover:text-red-600 line-clamp-2">
+                                    {{ art.title }}
+                                </a>
+                                {% else %}
+                                <span class="font-bold text-slate-700 line-clamp-2">{{ art.title }}</span>
+                                {% endif %}
+                                <div class="flex flex-wrap gap-1">
+                                    {% if art.is_featured %}
+                                    <span class="inline-block bg-amber-100 text-amber-800 text-[9px] font-extrabold px-1.5 rounded">Featured</span>
+                                    {% endif %}
+                                    {% if art.is_breaking %}
+                                    <span class="inline-block bg-red-100 text-red-800 text-[9px] font-extrabold px-1.5 rounded">Breaking</span>
+                                    {% endif %}
+                                    {% if art.review_feedback and art.status == 'changes_requested' %}
+                                    <span class="inline-block bg-orange-100 text-orange-800 text-[9px] font-bold px-1.5 rounded" title="{{ art.review_feedback }}">Feedback Attached</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </td>
+                        <td class="p-3">
+                            <span class="bg-gray-100 px-2 py-1 rounded text-gray-800 font-medium">{{ art.category.name }}</span>
+                        </td>
+                        <td class="p-3 font-medium text-gray-600">
+                            {{ art.author.profile.name|default:art.author.username }}
+                        </td>
+                        <td class="p-3">
+                            {% if art.is_deleted %}
+                            <span class="bg-rose-100 text-rose-800 px-2 py-0.5 rounded font-bold text-[10px] uppercase">Trash</span>
+                            {% elif art.status == 'published' %}
+                            <span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-bold text-[10px] uppercase">Published</span>
+                            {% elif art.status == 'pending_review' %}
+                            <span class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded font-bold text-[10px] uppercase">Pending Review</span>
+                            {% elif art.status == 'changes_requested' %}
+                            <span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-bold text-[10px] uppercase">Changes Requested</span>
+                            {% elif art.status == 'approved' %}
+                            <span class="bg-teal-100 text-teal-800 px-2 py-0.5 rounded font-bold text-[10px] uppercase">Approved</span>
+                            {% elif art.status == 'scheduled' %}
+                            <span class="bg-violet-100 text-violet-800 px-2 py-0.5 rounded font-bold text-[10px] uppercase">Scheduled</span>
+                            {% elif art.status == 'archived' %}
+                            <span class="bg-gray-200 text-gray-700 px-2 py-0.5 rounded font-bold text-[10px] uppercase">Archived</span>
+                            {% else %}
+                            <span class="bg-slate-200 text-slate-700 px-2 py-0.5 rounded font-bold text-[10px] uppercase">Draft</span>
+                            {% endif %}
+                        </td>
+                        <td class="p-3 font-bold text-slate-900">{{ art.views_count }}</td>
+                        <td class="p-3 text-gray-500 whitespace-nowrap">
+                            {% if art.is_deleted %}
+                                Trashed: {{ art.deleted_at|date:"M d, Y" }}
+                            {% elif art.status == 'published' %}
+                                {{ art.published_at|date:"M d, Y" }}
+                            {% elif art.status == 'scheduled' and art.scheduled_publish_at %}
+                                <span class="font-semibold text-violet-700">Publishes {{ art.scheduled_publish_at|date:"M d, Y H:i" }}</span>
+                            {% else %}
+                                {{ art.created_at|date:"M d, Y" }}
+                            {% endif %}
+                        </td>
+                        <td class="p-3 text-right whitespace-nowrap space-x-2">
+                            {% if not art.is_deleted %}
+                                {% if art.status == 'published' %}
+                                <a href="{% url 'news:detail' art.slug %}" target="_blank" class="text-gray-500 hover:text-slate-900 font-bold" title="View Public Article"><i class="fas fa-eye"></i> View</a>
+                                {% endif %}
+                                <a href="{% url 'dashboard:news_edit' art.id %}" class="text-blue-600 hover:text-blue-800 font-bold"><i class="fas fa-edit"></i> Edit</a>
+                                
+                                <!-- Delete button: Editors can delete any; Authors can only delete non-published own articles -->
+                                {% if not is_author_only or art.status != 'published' %}
+                                <button data-article-action="delete" data-article-id="{{ art.id }}" data-article-title="{{ art.title|escape }}" class="text-red-600 hover:text-red-800 font-bold"><i class="fas fa-trash"></i> Delete</button>
+                                {% endif %}
+                            {% else %}
+                                <!-- Trash Actions: Restore & Permanent Purge -->
+                                <button data-article-action="restore" data-article-id="{{ art.id }}" data-article-title="{{ art.title|escape }}" class="text-emerald-600 hover:text-emerald-800 font-bold"><i class="fas fa-undo"></i> Restore</button>
+                                {% if user_role == 'super_admin' %}
+                                <button data-article-action="purge" data-article-id="{{ art.id }}" data-article-title="{{ art.title|escape }}" class="text-red-700 hover:text-red-900 font-bold"><i class="fas fa-fire"></i> Purge</button>
+                                {% endif %}
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="p-8 text-center text-gray-400">
+                            {% if status_filter == 'trash' %}
+                                Trash is empty.
+                            {% else %}
+                                No news articles found matching current filters.
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        {% include 'includes/pagination.html' %}
+    </div>
+</div>
+
+<!-- Modal Confirmation Forms -->
+<form id="action-form" method="POST" action="" class="hidden">
+    {% csrf_token %}
+</form>
+
+{% endblock %}

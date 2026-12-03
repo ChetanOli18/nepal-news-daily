@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+
+{% block title %}नेपाली मिति रूपान्तरण | वि.सं. र ई.सं. Converter{% endblock %}
+{% block meta_description %}वि.सं. र ई.सं. मिति सजिलै रूपान्तरण गर्नुहोस्। नेपाली र अंग्रेजी पात्रोबीचको सही मिति यहाँ जाँच्नुहोस्।{% endblock %}
+
+{% block content %}
+<section class="max-w-5xl mx-auto">
+    <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-slate-900 to-red-950 px-6 py-10 sm:px-10 sm:py-14 text-white shadow-xl">
+        <div class="absolute -right-12 -top-20 h-64 w-64 rounded-full bg-red-500/10 blur-3xl"></div>
+        <div class="relative max-w-3xl">
+            <span class="inline-flex items-center gap-2 rounded-full border border-red-400/30 bg-red-500/10 px-3 py-1 text-xs font-semibold tracking-wide text-red-200">
+                <i class="fa-solid fa-calendar-days"></i>
+                नेपाली पात्रो उपयोगी साधन
+            </span>
+            <h1 class="mt-5 text-3xl font-black leading-tight sm:text-5xl">मिति रूपान्तरण</h1>
+            <p class="mt-3 max-w-2xl text-sm leading-6 text-slate-300 sm:text-base">
+                विक्रम संवत् (वि.सं.) र इस्वी संवत् (ई.सं.) बीचको मिति छिटो र सजिलै रूपान्तरण गर्नुहोस्।
+            </p>
+        </div>
+    </div>
+
+    {% if error %}
+    <div class="mt-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200" role="alert">
+        <i class="fa-solid fa-circle-exclamation mr-2"></i>{{ error }}
+    </div>
+    {% endif %}
+
+    {% if result %}
+    <section class="mt-6 overflow-hidden rounded-2xl border border-emerald-200 bg-white shadow-lg dark:border-emerald-900 dark:bg-slate-900" aria-live="polite">
+        <div class="flex items-center gap-3 bg-emerald-50 px-5 py-4 dark:bg-emerald-950/40">
+            <span class="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-200">
+                <i class="fa-solid fa-check"></i>
+            </span>
+            <div>
+                <p class="text-sm font-bold text-emerald-900 dark:text-emerald-100">रूपान्तरण सफल भयो</p>
+                <p class="text-xs text-emerald-700 dark:text-emerald-300">{{ result.source_label }} बाट {{ result.target_label }}</p>
+            </div>
+        </div>
+        <div class="grid gap-4 p-5 sm:grid-cols-[1fr_auto_1fr] sm:items-center sm:px-7 sm:py-6">
+            <div>
+                <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">{{ result.source_label }}</p>
+                <p class="mt-1 text-lg font-bold text-slate-700 dark:text-slate-200">{{ result.source_date }}</p>
+            </div>
+            <i class="fa-solid fa-arrow-right hidden text-slate-300 sm:block" aria-hidden="true"></i>
+            <div class="rounded-xl bg-slate-50 p-4 dark:bg-slate-800">
+                <p class="text-xs font-semibold uppercase tracking-wider text-red-600 dark:text-red-300">{{ result.target_label }}</p>
+                <p class="mt-1 text-xl font-black text-slate-900 dark:text-white sm:text-2xl">{{ result.target_date }}</p>
+                <p class="mt-1 font-mono text-xs text-slate-500 dark:text-slate-400">{{ result.iso_date }}</p>
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+    <div class="mt-8 grid gap-5 md:grid-cols-2">
+        <article class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900">
+            <div class="border-b border-slate-100 bg-gradient-to-r from-red-50 to-white px-5 py-4 dark:border-slate-800 dark:from-red-950/30 dark:to-slate-900 sm:px-6">
+                <p class="text-xs font-bold uppercase tracking-wider text-red-600 dark:text-red-300">BS → AD</p>
+                <h2 class="mt-1 text-lg font-bold text-slate-900 dark:text-white">वि.सं. बाट ई.सं. मा</h2>
+                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">नेपाली मिति छानेर अंग्रेजी मिति निकाल्नुहोस्।</p>
+            </div>
+            <form method="get" action="{% url 'core:date_converter' %}" class="space-y-4 p-5 sm:p-6">
+                <input type="hidden" name="convert" value="bs_to_ad">
+                <div class="grid grid-cols-3 gap-3">
+                    <label class="min-w-0 text-sm font-semibold text-slate-700 dark:text-slate-200">
+                        वर्ष
+                        <input type="number" name="bs_year" min="1975" max="2100" required value="{{ bs_year }}" placeholder="2083"
+                               class="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white">
+                    </label>
+                    <label class="min-w-0 text-sm font-semibold text-slate-700 dark:text-slate-200">
+                        महिना
+                        <select name="bs_month" required class="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-2 py-2.5 text-sm text-slate-900 shadow-sm focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white">
+                            <option value="">महिना</option>
+                            {% for month_number, month_name in bs_months %}
+                            <option value="{{ month_number }}" {% if bs_month == month_number|stringformat:"s" %}selected{% endif %}>{{ month_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                    <label class="min-w-0 text-sm font-semibold text-slate-700 dark:text-slate-200">
+                        गते
+                        <input type="number" name="bs_day" min="1" max="32" required value="{{ bs_day }}" placeholder="1"
+                               class="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white">
+                    </label>
+                </div>
+                <button type="submit" class="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-red-600 px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 active:scale-[0.99]">
+                    <i class="fa-solid fa-arrow-right-arrow-left"></i>
+                    अंग्रेजी मितिमा बदल्नुहोस्
+                </button>
+            </form>
+        </article>
+
+        <article class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900">
+            <div class="border-b border-slate-100 bg-gradient-to-r from-blue-50 to-white px-5 py-4 dark:border-slate-800 dark:from-blue-950/30 dark:to-slate-900 sm:px-6">
+                <p class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-300">AD → BS</p>
+                <h2 class="mt-1 text-lg font-bold text-slate-900 dark:text-white">ई.सं. बाट वि.सं. मा</h2>
+                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">अंग्रेजी मिति छानेर नेपाली मिति निकाल्नुहोस्।</p>
+            </div>
+            <form method="get" action="{% url 'core:date_converter' %}" class="space-y-4 p-5 sm:p-6">
+                <input type="hidden" name="convert" value="ad_to_bs">
+                <label class="block text-sm font-semibold text-slate-700 dark:text-slate-200">
+                    अंग्रेजी मिति
+                    <input type="date" name="ad_date" min="1918-04-13" max="2044-04-12" required value="{{ ad_date }}"
+                           class="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white">
+                </label>
+                <button type="submit" class="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-blue-700 px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 active:scale-[0.99]">
+                    <i class="fa-solid fa-arrow-right-arrow-left"></i>
+                    नेपाली मितिमा बदल्नुहोस्
+                </button>
+            </form>
+        </article>
+    </div>
+
+    <p class="mt-5 text-center text-xs leading-5 text-slate-500 dark:text-slate-400">
+        रूपान्तरण सुविधा वि.सं. १९७५ देखि २१०० सम्मका मितिका लागि उपलब्ध छ।
+    </p>
+</section>
+{% endblock %}

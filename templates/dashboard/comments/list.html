@@ -1,0 +1,91 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Manage Comments - CMS Dashboard{% endblock %}
+
+{% block dashboard_content %}
+<div class="space-y-6">
+    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-gray-200 shadow-sm">
+        <div>
+            <h1 class="text-2xl font-black text-slate-900">Comments Moderation</h1>
+            <p class="text-xs text-gray-500 mt-1">Review, approve, reject, or filter reader comments</p>
+        </div>
+
+        <div class="flex items-center space-x-2 text-xs font-semibold">
+            <a href="?status=all" class="px-3 py-1.5 rounded-lg border {% if status_filter == 'all' %}bg-slate-900 text-white{% else %}bg-gray-100 text-gray-700{% endif %}">All</a>
+            <a href="?status=pending" class="px-3 py-1.5 rounded-lg border {% if status_filter == 'pending' %}bg-amber-500 text-slate-900 font-bold{% else %}bg-gray-100 text-gray-700{% endif %}">Pending</a>
+            <a href="?status=approved" class="px-3 py-1.5 rounded-lg border {% if status_filter == 'approved' %}bg-emerald-600 text-white{% else %}bg-gray-100 text-gray-700{% endif %}">Approved</a>
+            <a href="?status=spam" class="px-3 py-1.5 rounded-lg border {% if status_filter == 'spam' %}bg-red-600 text-white{% else %}bg-gray-100 text-gray-700{% endif %}">Spam</a>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs text-gray-700">
+                <thead class="bg-slate-900 text-white uppercase font-bold text-[10px]">
+                    <tr>
+                        <th class="p-3.5">Commenter</th>
+                        <th class="p-3.5">Article</th>
+                        <th class="p-3.5">Comment Text</th>
+                        <th class="p-3.5">Status</th>
+                        <th class="p-3.5">Date</th>
+                        <th class="p-3.5 text-right">Moderation Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    {% for c in page_obj %}
+                    <tr class="hover:bg-gray-50">
+                        <td class="p-3">
+                            <span class="font-bold text-slate-900 block">{{ c.name }}</span>
+                            <span class="text-[10px] text-gray-400 block">{{ c.email }}</span>
+                        </td>
+                        <td class="p-3 max-w-xs font-semibold">
+                            <a href="{% url 'news:detail' c.article.slug %}" target="_blank" class="hover:text-red-600 line-clamp-1">
+                                {{ c.article.title }}
+                            </a>
+                        </td>
+                        <td class="p-3 max-w-md italic text-gray-800">
+                            "{{ c.comment }}"
+                        </td>
+                        <td class="p-3">
+                            {% if c.status == 'approved' %}
+                            <span class="bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded text-[10px] uppercase">Approved</span>
+                            {% elif c.status == 'pending' %}
+                            <span class="bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded text-[10px] uppercase">Pending</span>
+                            {% elif c.status == 'spam' %}
+                            <span class="bg-red-100 text-red-800 font-bold px-2 py-0.5 rounded text-[10px] uppercase">Spam</span>
+                            {% else %}
+                            <span class="bg-gray-100 text-gray-600 font-bold px-2 py-0.5 rounded text-[10px] uppercase">Rejected</span>
+                            {% endif %}
+                        </td>
+                        <td class="p-3 text-gray-400 whitespace-nowrap">{{ c.created_at|date:"M d, Y" }}</td>
+                        <td class="p-3 text-right whitespace-nowrap space-x-1">
+                            {% if c.status != 'approved' %}
+                            <form action="{% url 'dashboard:comment_action' c.id 'approve' %}" method="POST" class="inline">
+                                {% csrf_token %}
+                                <button type="submit" class="bg-emerald-600 text-white font-bold px-2 py-1 rounded text-[10px]">Approve</button>
+                            </form>
+                            {% endif %}
+                            {% if c.status != 'spam' %}
+                            <form action="{% url 'dashboard:comment_action' c.id 'spam' %}" method="POST" class="inline">
+                                {% csrf_token %}
+                                <button type="submit" class="bg-amber-500 text-slate-900 font-bold px-2 py-1 rounded text-[10px]">Spam</button>
+                            </form>
+                            {% endif %}
+                            <form action="{% url 'dashboard:comment_action' c.id 'delete' %}" method="POST" class="inline" onsubmit="return confirm('Delete comment?');">
+                                {% csrf_token %}
+                                <button type="submit" class="bg-red-600 text-white font-bold px-2 py-1 rounded text-[10px]">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="p-8 text-center text-gray-400">No comments found matching filter.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include 'includes/pagination.html' %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,223 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ gallery.title }} - Photo Gallery | {{ site_settings.site_name|default:"Nepal News Daily" }}{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 mb-16">
+    <!-- Breadcrumb / Back Link -->
+    <div class="mb-4 flex items-center space-x-2 text-xs text-slate-500">
+        <a href="{% url 'core:home' %}" class="hover:text-red-600 transition">Home</a>
+        <span>&rsaquo;</span>
+        <a href="{% url 'media_gallery:gallery_list' %}" class="hover:text-red-600 transition">Photo Gallery</a>
+        <span>&rsaquo;</span>
+        <span class="text-slate-800 font-semibold truncate max-w-xs sm:max-w-md">{{ gallery.title }}</span>
+    </div>
+
+    <!-- Gallery Header & Hero -->
+    <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden mb-8">
+        {% if gallery.cover_image %}
+        <div class="relative w-full h-64 sm:h-80 md:h-96 bg-slate-900 overflow-hidden cursor-pointer group" onclick="openLightbox(0)">
+            <img src="{{ gallery.cover_image.url }}" alt="{{ gallery.title }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-700">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
+            
+            <div class="absolute bottom-6 left-6 right-6 text-white space-y-2">
+                <span class="inline-block px-3 py-1 bg-red-600 text-white text-[11px] font-bold uppercase tracking-wider rounded-md shadow">
+                    {{ gallery.category.name|default:"Photo Story" }}
+                </span>
+                <h1 class="text-2xl sm:text-3xl md:text-4xl font-black text-white leading-tight drop-shadow-md">
+                    {{ gallery.title }}
+                </h1>
+                <div class="flex items-center space-x-4 text-xs text-slate-300 pt-1">
+                    <span class="flex items-center"><i class="fas fa-calendar-alt mr-1.5 text-red-400"></i> {{ gallery.created_at|date:"F j, Y" }}</span>
+                    <span>&bull;</span>
+                    <span class="flex items-center"><i class="fas fa-images mr-1.5 text-red-400"></i> {{ images.count|add:1 }} Total Photos</span>
+                    <span>&bull;</span>
+                    <span class="flex items-center"><i class="fas fa-eye mr-1.5 text-red-400"></i> {{ gallery.views_count }} Views</span>
+                </div>
+            </div>
+
+            <div class="absolute top-4 right-4 bg-black/60 backdrop-blur-sm text-white text-xs font-semibold px-3 py-1.5 rounded-full flex items-center group-hover:bg-red-600 transition">
+                <i class="fas fa-expand mr-1.5"></i> Click to enlarge cover
+            </div>
+        </div>
+        {% else %}
+        <div class="p-6 sm:p-8 border-b border-gray-100">
+            <span class="text-xs font-bold text-red-600 uppercase tracking-wider block mb-2">
+                {{ gallery.category.name|default:"Photo Story" }}
+            </span>
+            <h1 class="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 leading-tight">
+                {{ gallery.title }}
+            </h1>
+            <div class="flex items-center space-x-4 text-xs text-gray-400 mt-3">
+                <span>{{ gallery.created_at|date:"F j, Y" }}</span>
+                <span>&bull;</span>
+                <span>{{ images.count }} Photos</span>
+                <span>&bull;</span>
+                <span>{{ gallery.views_count }} Views</span>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if gallery.description %}
+        <div class="p-6 sm:p-8 bg-slate-50 border-t border-gray-100">
+            <p class="text-slate-700 text-sm sm:text-base leading-relaxed max-w-4xl">
+                {{ gallery.description }}
+            </p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Section Heading -->
+    <div class="flex items-center justify-between mb-6 pb-2 border-b border-gray-200">
+        <h2 class="text-lg sm:text-xl font-bold text-slate-900 flex items-center">
+            <span class="w-2.5 h-6 bg-red-600 rounded-full mr-2.5"></span>
+            Album Photographs ({{ images.count }})
+        </h2>
+        <span class="text-xs text-slate-400">Click any photograph to view in full resolution</span>
+    </div>
+
+    <!-- Images Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+        {% for item in images %}
+        <figure class="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-200 group cursor-pointer flex flex-col justify-between" onclick="openLightbox({{ forloop.counter0|add:1 }})">
+            <div class="aspect-4/3 relative overflow-hidden bg-slate-900">
+                <img src="{{ item.image.url }}" alt="{{ item.caption|default:gallery.title }}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                
+                <div class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
+                    <span class="w-10 h-10 rounded-full bg-red-600 text-white flex items-center justify-center shadow-lg transform scale-90 group-hover:scale-100 transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"></path></svg>
+                    </span>
+                </div>
+
+                <div class="absolute top-2.5 left-2.5 bg-black/70 backdrop-blur-sm text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
+                    #{{ forloop.counter }}
+                </div>
+            </div>
+
+            {% if item.caption %}
+            <figcaption class="p-3.5 bg-white text-xs text-gray-700 leading-snug border-t border-gray-100">
+                {{ item.caption }}
+            </figcaption>
+            {% else %}
+            <figcaption class="p-3 bg-white text-[11px] text-gray-400 italic border-t border-gray-100">
+                Photograph from {{ gallery.title }}
+            </figcaption>
+            {% endif %}
+        </figure>
+        {% empty %}
+        <div class="col-span-full bg-white p-12 text-center text-gray-500 rounded-2xl border border-gray-200">
+            <svg class="w-12 h-12 text-gray-400 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+            <p class="text-sm font-semibold">No additional photos in this album yet.</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Back Button -->
+    <div class="mt-12 text-center">
+        <a href="{% url 'media_gallery:gallery_list' %}" class="inline-flex items-center px-6 py-3 bg-slate-900 hover:bg-red-600 text-white font-bold rounded-xl text-xs transition shadow-md">
+            &larr; Back to All Photo Galleries
+        </a>
+    </div>
+</div>
+
+<!-- Interactive Lightbox Modal -->
+<div id="lightbox-modal" class="fixed inset-0 z-50 bg-black/95 hidden items-center justify-center p-4 backdrop-blur-md" onclick="closeLightbox()">
+    <!-- Close button -->
+    <button onclick="closeLightbox()" class="absolute top-4 right-4 z-50 bg-slate-800/80 hover:bg-red-600 text-white w-10 h-10 rounded-full flex items-center justify-center text-lg font-bold transition focus:outline-none" aria-label="Close Lightbox">
+        &times;
+    </button>
+
+    <!-- Navigation Prev -->
+    <button onclick="event.stopPropagation(); prevPhoto();" class="absolute left-4 top-1/2 -translate-y-1/2 z-50 bg-slate-800/80 hover:bg-red-600 text-white w-12 h-12 rounded-full flex items-center justify-center transition focus:outline-none" aria-label="Previous Photo">
+        &#10094;
+    </button>
+
+    <!-- Navigation Next -->
+    <button onclick="event.stopPropagation(); nextPhoto();" class="absolute right-4 top-1/2 -translate-y-1/2 z-50 bg-slate-800/80 hover:bg-red-600 text-white w-12 h-12 rounded-full flex items-center justify-center transition focus:outline-none" aria-label="Next Photo">
+        &#10095;
+    </button>
+
+    <!-- Main Lightbox Content -->
+    <div class="relative max-w-5xl w-full text-center space-y-4" onclick="event.stopPropagation()">
+        <div class="relative inline-block max-w-full">
+            <img id="lightbox-img" src="" alt="" class="max-h-[75vh] mx-auto rounded-xl shadow-2xl object-contain border border-slate-800">
+        </div>
+        
+        <div class="space-y-1">
+            <p id="lightbox-counter" class="text-red-400 text-xs font-bold uppercase tracking-wider"></p>
+            <p id="lightbox-caption" class="text-slate-200 text-sm font-medium leading-relaxed max-w-2xl mx-auto px-4"></p>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Build photo array
+    const photosList = [
+        {% if gallery.cover_image %}
+        {
+            url: "{{ gallery.cover_image.url }}",
+            caption: "Cover Photo: {{ gallery.title|escapejs }}"
+        },
+        {% endif %}
+        {% for item in images %}
+        {
+            url: "{{ item.image.url }}",
+            caption: "{{ item.caption|default:gallery.title|escapejs }}"
+        },
+        {% endfor %}
+    ];
+
+    let currentPhotoIndex = 0;
+
+    function openLightbox(index) {
+        if (!photosList.length) return;
+        currentPhotoIndex = index;
+        if (currentPhotoIndex >= photosList.length) currentPhotoIndex = 0;
+        if (currentPhotoIndex < 0) currentPhotoIndex = photosList.length - 1;
+        updateLightboxContent();
+        const modal = document.getElementById('lightbox-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox() {
+        const modal = document.getElementById('lightbox-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        document.body.style.overflow = '';
+    }
+
+    function nextPhoto() {
+        currentPhotoIndex = (currentPhotoIndex + 1) % photosList.length;
+        updateLightboxContent();
+    }
+
+    function prevPhoto() {
+        currentPhotoIndex = (currentPhotoIndex - 1 + photosList.length) % photosList.length;
+        updateLightboxContent();
+    }
+
+    function updateLightboxContent() {
+        const photo = photosList[currentPhotoIndex];
+        const img = document.getElementById('lightbox-img');
+        const caption = document.getElementById('lightbox-caption');
+        const counter = document.getElementById('lightbox-counter');
+        
+        img.src = photo.url;
+        img.alt = photo.caption;
+        caption.innerText = photo.caption;
+        counter.innerText = `Photo ${currentPhotoIndex + 1} of ${photosList.length}`;
+    }
+
+    // Keyboard support
+    document.addEventListener('keydown', function(e) {
+        const modal = document.getElementById('lightbox-modal');
+        if (!modal.classList.contains('hidden')) {
+            if (e.key === 'Escape') closeLightbox();
+            if (e.key === 'ArrowRight') nextPhoto();
+            if (e.key === 'ArrowLeft') prevPhoto();
+        }
+    });
+</script>
+{% endblock %}
